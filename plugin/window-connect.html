@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect Zotero</title>
+<link rel="stylesheet" href="css/ui.css">
+<script src="vendor/plugins.js"></script>
+<script src="js/i18n.js"></script>
+<script src="translations/de.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/library.js"></script>
+<script src="windows/ui.js"></script>
+</head>
+<body>
+<div class="body">
+	<div class="banner" id="banner" hidden></div>
+	<div class="option">
+		<input type="checkbox" id="useApp" aria-labelledby="appTitle">
+		<div>
+			<h2 id="appTitle">Zotero app on this computer</h2>
+			<p class="muted">Works like the Word plugin. If the app is not running, zotero.org is used instead.</p>
+			<div class="state" id="appState" role="status"><span class="dot"></span><span class="text"></span></div>
+			<div class="line"><button id="appConnect">Connect</button></div>
+			<p class="muted" id="appHelp" hidden>Zotero must be running with the extension “Euro-Office Bridge” 0.2.0 or later installed. <a href="zotero-bridge.xpi" download>Download the extension</a> and install it in Zotero under Tools, Plugins. If the browser asks for access to apps on this device, please allow it.</p>
+			<div class="line"><label for="dialog">Choose citations</label><select id="dialog"><option value="zotero">in the Zotero window, as in Word</option><option value="editor">in the browser, with collections</option></select></div>
+		</div>
+	</div>
+	<div class="option">
+		<span></span>
+		<div>
+			<h2>zotero.org</h2>
+			<p class="muted">For devices without the Zotero app. Shows the last synced state.</p>
+			<div class="state" id="webState" role="status"><span class="dot"></span><span class="text"></span></div>
+			<div class="line"><input type="password" id="apiKey" aria-label="Key from zotero.org" placeholder="Paste the key" autocomplete="off" spellcheck="false"><button id="webConnect">Check</button></div>
+			<p><a href="https://www.zotero.org/settings/keys/new?name=Euro-Office&amp;library_access=1&amp;all_groups=read" target="_blank" rel="noopener">Create a key at zotero.org</a></p>
+		</div>
+	</div>
+</div>
+<div class="footer"><button id="ok" class="primary">Done</button></div>
+<script src="windows/connect.js"></script>
+</body>
+</html>

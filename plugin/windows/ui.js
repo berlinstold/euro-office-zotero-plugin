@@ -1,0 +1,67 @@
+/* Shared by all windows. */
+(function (window) {
+	'use strict';
+	const plugin = window.Asc.plugin;
+
+	function theme(value) {
+		const dark = !!value && /dark|night/i.test(String(value.type || value.name || ''));
+		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		if (value && value['background-normal']) document.documentElement.style.setProperty('--bg', value['background-normal']);
+	}
+
+	/** Registers the window and calls open with the data passed to it. */
+	function ready(open) {
+		plugin.onThemeChanged = theme;
+		plugin.init = function () {
+			if (ready.done) return;
+			ready.done = true;
+			theme(plugin.theme);
+			plugin.attachEvent('onData', function (data) {
+				if (ready.opened) return;
+				ready.opened = true;
+				open(data);
+			});
+			plugin.sendToPlugin('onReady', {});
+		};
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ready.panel) close(null); });
+	}
+
+	function close(result) { plugin.sendToPlugin('onResult', result === undefined ? null : result); }
+
+	function el(tag, attributes, children) {
+		const node = document.createElement(tag);
+		Object.keys(attributes || {}).forEach(function (name) {
+			const value = attributes[name];
+			if (value === undefined || value === null || value === false) return;
+			if (name === 'text') node.textContent = value;
+			else if (name.indexOf('on') === 0) node.addEventListener(name.substr(2), value);
+			else node.setAttribute(name, value === true ? '' : value);
+		});
+		(children || []).forEach(function (child) { if (child) node.append(child); });
+		return node;
+	}
+
+	const PATHS = {
+		twist: 'M9 6l6 6-6 6', check: 'M5 12l5 5L20 7', close: 'M18 6L6 18M6 6l12 12',
+		folder: 'M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2',
+		library: 'M5 4h3v16H5zM10 4h3v16h-3zM15.500 5l3-.8L22 19l-3 .8z',
+		document: 'M14 3v5h5M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 13h6M9 17h6',
+	};
+	function icon(name, size, className) {
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.setAttribute('viewBox', '0 0 24 24');
+		svg.setAttribute('width', size || 16);
+		svg.setAttribute('height', size || 16);
+		svg.setAttribute('aria-hidden', 'true');
+		if (className) svg.setAttribute('class', className);
+		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+		path.setAttribute('d', PATHS[name]);
+		svg.append(path);
+		return svg;
+	}
+
+	// This script is loaded in the head, the page follows after it.
+	document.addEventListener('DOMContentLoaded', I18n.page);
+
+	window.UI = { ready: ready, close: close, el: el, icon: icon, $: function (id) { return document.getElementById(id); } };
+})(window);

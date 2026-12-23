@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citation</title>
+<link rel="stylesheet" href="css/ui.css">
+<script src="vendor/plugins.js"></script>
+<script src="js/i18n.js"></script>
+<script src="translations/de.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/library.js"></script>
+<script src="windows/ui.js"></script>
+</head>
+<body>
+<div class="picker">
+	<div class="tree" id="tree" role="tree" aria-label="Libraries and collections"></div>
+	<div class="list-side">
+		<div class="search"><input type="search" id="search" placeholder="Search by title, name or year" aria-label="Search" autocomplete="off"></div>
+		<div class="columns" id="columns"></div>
+		<div class="rows" id="rows" role="listbox" aria-label="Title" aria-multiselectable="true"></div>
+	</div>
+</div>
+<div class="chosen-bar">
+	<div class="chips" id="chips"></div>
+	<div class="details" id="details" hidden>
+		<label>Locator type<select id="label"></select></label>
+		<label>Locator<input type="text" id="locator" autocomplete="off"></label>
+		<label>Text before<input type="text" id="prefix" placeholder="e.g. see" autocomplete="off"></label>
+		<label>Text after<input type="text" id="suffix" autocomplete="off"></label>
+		<label class="inline"><input type="checkbox" id="suppress">without name</label>
+	</div>
+</div>
+<div class="footer">
+	<span class="left muted" id="source"></span>
+	<button id="cancel">Cancel</button>
+	<button id="ok" class="primary">Insert</button>
+</div>
+<script src="windows/picker.js"></script>
+</body>
+</html>

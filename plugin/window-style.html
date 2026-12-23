@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citation style</title>
+<link rel="stylesheet" href="css/ui.css">
+<script src="vendor/plugins.js"></script>
+<script src="js/i18n.js"></script>
+<script src="translations/de.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/library.js"></script>
+<script src="windows/ui.js"></script>
+</head>
+<body>
+<div class="body">
+	<input type="search" id="search" placeholder="Search styles, e.g. APA, Harvard or Chicago" aria-label="Search styles" style="width:100%" autocomplete="off">
+	<div class="styles" id="styles" role="listbox" aria-label="Citation styles"></div>
+	<div class="fields">
+		<label>Language<select id="locale"></select></label>
+		<label id="notes">Place citations in<select id="noteType"><option value="1">Footnotes</option><option value="2">Endnotes</option></select></label>
+	</div>
+</div>
+<div class="footer"><button id="cancel">Cancel</button><button id="ok" class="primary">Apply</button></div>
+<script src="windows/style.js"></script>
+</body>
+</html>

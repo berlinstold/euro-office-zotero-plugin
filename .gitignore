@@ -1,0 +1,6 @@
+dist/
+plugin/zotero-bridge.xpi
+.DS_Store
+Thumbs.db
+*.bak
+*.swp

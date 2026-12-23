@@ -1,0 +1,27 @@
+{
+	"name": "Zotero",
+	"nameLocale": { "de": "Zotero" },
+	"guid": "asc.{7E0B5B2C-61C4-4A52-9E1D-2C8F0D3A9B41}",
+	"version": "1.0.0",
+	"minVersion": "9.3.0",
+	"variations": [
+		{
+			"description": "Citations and bibliographies with Zotero",
+			"descriptionLocale": { "de": "Zitate und Literaturverzeichnisse mit Zotero" },
+			"url": "index.html",
+			"icons": "icons/%theme-type%(light|dark)/cite.svg",
+			"type": "system",
+			"isSystem": true,
+			"isViewer": false,
+			"isVisual": false,
+			"isModal": false,
+			"isInsideMode": false,
+			"EditorsSupport": ["word"],
+			"initDataType": "none",
+			"initData": "",
+			"initOnSelectionChanged": false,
+			"events": ["onToolbarMenuClick", "onContextMenuShow", "onContextMenuClick", "onTargetPositionChanged"],
+			"buttons": []
+		}
+	]
+}

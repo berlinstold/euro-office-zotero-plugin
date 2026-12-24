@@ -11,6 +11,8 @@ A Zotero plugin for the text editor of **Euro-Office 9.3**, modelled on the Zote
 
 The interface is available in **English and German** and follows the language of Euro-Office.
 
+<img width="1512" height="802" alt="screenshot_libraries" src="https://github.com/user-attachments/assets/7079f695-3b0b-483e-ab9f-806ac0559ca2" />
+
 > This is a community project (not affiliated with Euro-Office or Zotero).
 
 > **Written with Claude:** [Claude](https://claude.ai) (Anthropic) (Opus 5.6) was used to write the code and installer. Plugin was tested on a real Euro-Office installation on Seafile 13. Nextcloud was not tested, but should work, too. Tested in Chrome & Safari. Firefox was not tested.

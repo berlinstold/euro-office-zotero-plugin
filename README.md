@@ -11,36 +11,17 @@ A Zotero plugin for the text editor of **Euro-Office 9.3**, modelled on the Zote
 
 The interface is available in **English and German** and follows the language of Euro-Office.
 
-<p><img src="docs/images/picker.png" alt="Window for choosing citations, with libraries, collections and items" width="760"></p>
-<p>
-  <img src="docs/images/citation-list.png" alt="Citation list in the side panel" width="240">
-  <img src="docs/images/citation-list-dark.png" alt="Citation list, dark theme" width="240">
-</p>
-<p>
-  <img src="docs/images/style.png" alt="Choosing the citation style" width="370">
-  <img src="docs/images/bibliography.png" alt="Editing the bibliography" width="370">
-</p>
+> This is a community project (not affiliated with Euro-Office or Zotero).
 
-> This is a community project. It is not affiliated with Euro-Office, Zotero or Ascensio System SIA.
-
-> **Written with Claude:** [Claude](https://claude.ai) (Anthropic) wrote the code, installer and documentation
-> in dialogue. The idea, requirements, tests on a real Euro-Office installation and feedback come from
-> [berlinstold](https://github.com/berlinstold).
-
-**Deutsche Kurzfassung:** Zotero-Plugin für den Texteditor von Euro-Office 9.3, angelehnt an das Word-Plugin. Es
-zeigt Bibliotheken und Sammlungen, arbeitet mit der Zotero-App zusammen und läuft ohne App über zotero.org. Das
-Literaturverzeichnis besteht aus echten Absätzen, Blocksatz und hängender Einzug funktionieren also. Die Oberfläche
-ist auf Deutsch und Englisch verfügbar und folgt der Sprache von Euro-Office.
+> **Written with Claude:** [Claude](https://claude.ai) (Anthropic) (Opus 5.6) was used to write the code and installer. Plugin was tested on a real Euro-Office installation on Seafile 13. Nextcloud was not tested, but should work, too. Tested in Chrome & Safari. Firefox was not tested.
 
 ## Compatibility
 
 | Component | Version |
 |---|---|
 | Euro-Office | 9.3, tested as a Docker container on Unraid, embedded in Seafile 13 |
-| Zotero app | 9 or later (optional) |
+| Zotero app | 9 or later (optional), Tested with v. 10 |
 | Browsers | Chromium-based browsers and Safari. Firefox should work but has not been tested. |
-
-Only text documents are supported. ONLYOFFICE has not been tested.
 
 ## Features
 
@@ -76,8 +57,6 @@ unzip -q -o euro-office-zotero.zip && rm euro-office-zotero.zip
 ```
 
 ### 2. Run the installer
-
-Find the name of your container with `docker ps --format '{{.Names}}\t{{.Image}}'`, then:
 
 ```bash
 cd /mnt/user/appdata/euro-office-zotero-plugin
@@ -115,8 +94,7 @@ Every user does this once per browser, under **Connection**.
 ### With the Zotero app
 
 1. Download `zotero-bridge.xpi`, either from the link in the **Connection** window or from the
-   [latest release](https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest). In Firefox, right-click
-   and choose "Save Link As".
+   [latest release](https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest).
 2. In Zotero, open **Tools → Plugins**, click the gear and choose **Install Plugin From File**.
 3. In Euro-Office, open **Zotero → Connection** and click **Connect**. Allow the question of the browser and then the one in Zotero.
 
@@ -135,11 +113,13 @@ document. If the Zotero app is set up but not running, the plugin switches to zo
 
 Safari does not allow encrypted pages to reach apps on the same computer. A small window served by Zotero itself passes
 the requests on instead. Keep it open while citing; it closes together with the document. If Safari blocks it, allow
-pop-ups for the address of Euro-Office. On iPhone and iPad only zotero.org is available.
+pop-ups for the address of Euro-Office. This doesn't work on iPhone and iPad, though.
 
 ---
 
 ## Formatting the bibliography
+
+The original Zotero plugin generates the bibliography as one single paragraph, which is frankly stupid, as it makes it very hard to format according to scientific standards. This plugin solves that issue:
 
 Every entry is a paragraph with the style "Bibliography". Set alignment, indent and spacing in that style or directly on
 the bibliography; both survive updates. Direct formatting is taken from the first entry. After changing the citation
@@ -147,45 +127,17 @@ style, the indent and spacing of the new style apply.
 
 Bibliographies created by the ONLYOFFICE plugin as one single paragraph are split into real paragraphs by **Refresh**.
 
+Old bibliographies might not be detected correctly. You may need to delete them and generate a new bibliography. Proceed with caution and test this only in a copy of your document.
+
 ## Limitations
 
 - "Unfiled items" is only available with the Zotero app.
 - Rewriting single entries of the bibliography, or adding items that are not cited, is only possible in the window of
   the Zotero app.
 - The plugin lives inside the container and has to be installed again when the container is recreated.
+- The plugin loads automatically once you open a document. It utilizes a separate tab and doesn't use the "plugin" tab. This is not adhering to official Euro-Office plugin guidelines. This would need to be changed before deploying it as an official plugin. Right now, it's a community plugin not affiliated with the official Euro-Office repo.
+- English is the standard language. There is a German translation. All other languages are missing right now.
 
-## Troubleshooting
-
-**The tab "Zotero" does not appear**
-- Reload the page without cache: Ctrl + F5, on a Mac Cmd + Option + R.
-- Run `./install.sh update <container>` again and check its output.
-
-**"Zotero does not respond"**
-- Zotero has to be running and the extension has to be installed under Tools → Plugins.
-- Chromium-based browsers ask for access to apps on this device. If you have denied that, allow it again in the settings
-  for the page.
-- Chromium-based browsers also need the change to `api.js` made by the installer. It is lost when the container is recreated.
-
-**"Zotero is still busy with another document"**
-- Look for an open Zotero window, possibly behind the browser, and close it.
-
-**A bibliography no longer updates**
-- Click into one of its entries. If **Bibliography** inserts a second one instead of opening the edit window, delete the
-  old one and insert it again. The citations stay as they are.
-
----
-
-## Contents of the repository
-
-| Path | Purpose |
-|---|---|
-| `plugin/` | The plugin for the Euro-Office server |
-| `plugin/translations/` | Translations of the interface |
-| `zotero-bridge/` | Source of the Zotero extension "Euro-Office Bridge" |
-| `install.sh` | Installs, updates and removes the plugin |
-| `build.sh` | Builds the package and the extension into `dist/` |
-| `tools/check-translations.mjs` | Checks that no translation is missing |
-| `.github/workflows/release.yml` | Publishes releases automatically |
 
 ### Adding a language
 
@@ -200,12 +152,6 @@ The project uses [Semantic Versioning](https://semver.org/). Every version is pu
 package. `main` may contain unfinished changes between releases, so use a release on your server.
 
 Releases are created by GitHub Actions:
-
-1. Set the new number in `plugin/config.json`.
-2. Add a section `## <number>` to `CHANGELOG.md`.
-3. If the Zotero extension has changed, raise its version in `zotero-bridge/manifest.json` and enter version and
-   download link in `zotero-bridge/updates.json`. Zotero then updates it automatically.
-4. Push to `main`.
 
 Versions with a suffix such as `1.1.0-dev` count as work in progress and are not released.
 

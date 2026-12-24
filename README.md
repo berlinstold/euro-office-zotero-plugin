@@ -7,7 +7,6 @@ A Zotero plugin for the text editor of **Euro-Office 9.3**, modelled on the Zote
 - **Works without the app:** connect zotero.org on devices where Zotero is not installed
 - **Proper bibliography:** one real paragraph per entry, so justified text and hanging indents work
 - **Citation list:** a side panel with all citations in reading order; click one to jump to it
-- **Safari:** connects to the Zotero app as well, through a small helper window
 
 The interface is available in **English and German** and follows the language of Euro-Office.
 

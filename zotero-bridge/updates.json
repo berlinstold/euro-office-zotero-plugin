@@ -1,10 +1,10 @@
 {
   "addons": {
-    "euro-office-bruecke@berlinstold.de": {
+    "euro-office-bridge@berlinstold.github.io": {
       "updates": [
         {
-          "version": "1.0.0",
-          "update_link": "https://github.com/berlinstold/euro-office-zotero-plugin/releases/download/v1.0.0/zotero-bridge.xpi",
+          "version": "1.0.1",
+          "update_link": "https://github.com/berlinstold/euro-office-zotero-plugin/releases/download/v1.0.1/zotero-bridge.xpi",
           "applications": {
             "zotero": {
               "strict_min_version": "9.0",

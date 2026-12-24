@@ -155,7 +155,7 @@ I18n.add('de', {
 	'Zotero does not respond': 'Zotero antwortet nicht',
 	'Zotero found, access not allowed yet': 'Zotero gefunden, Zugriff noch nicht erlaubt',
 	'Zotero is still busy with another document. Please close the open Zotero window first.': 'Zotero ist noch mit einem anderen Dokument beschäftigt. Bitte schließe zuerst das offene Zotero-Fenster.',
-	'Zotero must be running with the extension “Euro-Office Bridge” 0.2.0 or later installed.': 'Zotero muss laufen und die Erweiterung „Euro-Office-Brücke“ ab Version 0.2.0 enthalten.',
+	'Zotero must be running with the extension “Euro-Office Bridge” 0.2.0 or later installed.': 'Zotero muss laufen und die Erweiterung „Euro-Office Bridge“ ab Version 0.2.0 enthalten.',
 	'zotero.org cannot be reached': 'zotero.org ist nicht erreichbar',
 	'zotero.org cannot be reached.': 'zotero.org ist nicht erreichbar.',
 	'zotero.org denies access. Please check the key under “Connection”.': 'zotero.org verweigert den Zugriff. Bitte den Schlüssel in „Verbindung“ prüfen.',

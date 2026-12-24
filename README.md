@@ -23,7 +23,7 @@ The interface is available in **English and German** and follows the language of
 
 > This is a community project. It is not affiliated with Euro-Office, Zotero or Ascensio System SIA.
 
-> **Vibe-coded with Claude:** [Claude](https://claude.ai) (Anthropic) wrote the code, installer and documentation
+> **Written with Claude:** [Claude](https://claude.ai) (Anthropic) wrote the code, installer and documentation
 > in dialogue. The idea, requirements, tests on a real Euro-Office installation and feedback come from
 > [berlinstold](https://github.com/berlinstold).
 
@@ -221,7 +221,8 @@ cd euro-office-zotero-plugin-main && ./install.sh update <container>
 ## License
 
 [AGPL-3.0-or-later](LICENSE). Contains [citeproc-js](https://github.com/Juris-M/citeproc-js) (CPAL-1.0 or AGPL-3.0),
-`plugins.js` by Ascensio System SIA (AGPL-3.0) as well as citation styles and locales of the
+`plugins.js` by Ascensio System SIA from
+[Euro-Office/plugins](https://github.com/Euro-Office/plugins) ([Apache-2.0](plugin/vendor/plugins.LICENSE.txt)) as well as citation styles and locales of the
 [CSL project](https://citationstyles.org/) (CC BY-SA 3.0).
 
 Bug reports and suggestions are welcome under *Issues*.

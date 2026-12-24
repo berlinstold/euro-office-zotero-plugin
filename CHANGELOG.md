@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- `plugins.js` now comes from Euro-Office/plugins and is licensed under Apache-2.0, without additional license terms
+- `LICENSE` is now the unmodified text of the AGPL-3.0
+- The Zotero extension has a new internal id. If you have installed version 1.0.0 or earlier, remove the old
+  "Euro-Office Bridge" (or "Euro-Office-Brücke") in Zotero under Tools → Plugins **before** installing the new
+  `zotero-bridge.xpi`. Addresses you have allowed are kept.
+
 ## 1.0.0
 
 First public release.
@@ -14,5 +22,4 @@ First public release.
 - Interface in English and German, following the language of Euro-Office
 - Same field format as the Zotero plugin for Word
 
-The versions 0.1.0 to 0.2.1 were internal test versions in German. If you have used one of them, install the new
-`zotero-bridge.xpi` in Zotero once. From then on Zotero updates the extension automatically.
+The versions 0.1.0 to 0.2.1 were internal test versions in German.

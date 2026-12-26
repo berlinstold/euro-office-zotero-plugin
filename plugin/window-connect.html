@@ -14,29 +14,38 @@
 <body>
 <div class="body">
 	<div class="banner" id="banner" hidden></div>
+	<p class="intro">Choose how to connect Euro-Office with Zotero:</p>
 	<div class="option">
 		<input type="checkbox" id="useApp" aria-labelledby="appTitle">
 		<div>
 			<h2 id="appTitle">Zotero app on this computer</h2>
-			<p class="muted">Works like the Word plugin. If the app is not running, zotero.org is used instead.</p>
+			<p class="muted">Connects the editor with your library in the Zotero app on this computer.</p>
 			<div class="state" id="appState" role="status"><span class="dot"></span><span class="text"></span></div>
 			<div class="line"><button id="appConnect">Connect</button></div>
 			<p class="muted" id="appHelp" hidden>Zotero must be running with the extension “Euro-Office Bridge” 0.2.0 or later installed. <a href="zotero-bridge.xpi" download>Download the extension</a> and install it in Zotero under Tools, Plugins. If the browser asks for access to apps on this device, please allow it.</p>
-			<div class="line"><label for="dialog">Choose citations</label><select id="dialog"><option value="zotero">in the Zotero window, as in Word</option><option value="editor">in the browser, with collections</option></select></div>
+			<div class="line with-tip">
+				<label for="dialog">Choose citations</label>
+				<select id="dialog"><option value="editor">in the browser</option><option value="zotero">in the Zotero window</option></select>
+				<button class="info" id="dialogInfo" aria-label="About these options" aria-describedby="dialogTip"></button>
+				<div class="tip" id="dialogTip" role="tooltip">
+					<p><b>In the browser (recommended)</b><br>A window above the document shows your libraries and collections. Choose your citations there.</p>
+					<p><b>In the Zotero window</b><br>The Zotero app on this computer takes care of inserting citations. Items currently selected in the app are suggested first.</p>
+				</div>
+			</div>
 		</div>
 	</div>
 	<div class="option">
 		<span></span>
 		<div>
 			<h2>zotero.org</h2>
-			<p class="muted">For devices without the Zotero app. Shows the last synced state.</p>
+			<p class="muted">Connects the editor with your zotero.org account through an API key. This option is used as a fallback if the Zotero app cannot be reached.</p>
 			<div class="state" id="webState" role="status"><span class="dot"></span><span class="text"></span></div>
 			<div class="line"><input type="password" id="apiKey" aria-label="Key from zotero.org" placeholder="Paste the key" autocomplete="off" spellcheck="false"><button id="webConnect">Check</button></div>
 			<p><a href="https://www.zotero.org/settings/keys/new?name=Euro-Office&amp;library_access=1&amp;all_groups=read" target="_blank" rel="noopener">Create a key at zotero.org</a></p>
 		</div>
 	</div>
 </div>
-<div class="footer"><a class="left about" href="https://github.com/berlinstold/euro-office-zotero-plugin" target="_blank" rel="noopener">Unofficial community plugin</a><button id="ok" class="primary">Done</button></div>
+<div class="footer"><a class="left about" id="about" href="https://github.com/berlinstold/euro-office-zotero-plugin" target="_blank" rel="noopener"></a><button id="ok" class="primary">Done</button></div>
 <script src="windows/connect.js"></script>
 </body>
 </html>

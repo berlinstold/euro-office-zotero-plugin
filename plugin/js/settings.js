@@ -5,7 +5,7 @@
 	const DEFAULTS = {
 		configured: false,
 		useApp: true,          // use the desktop app if it is running
-		dialog: 'zotero',      // 'zotero' = window of the app, 'editor' = window in the browser
+		dialog: 'editor',      // 'zotero' = window of the app, 'editor' = window in the browser
 		apiKey: '', userID: '', username: '',
 	};
 

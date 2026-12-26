@@ -28,6 +28,11 @@ UI.ready(function (data) {
 		return info.state;
 	}
 
+	UI.$('dialogInfo').append(UI.icon('info', 18));
+	fetch('config.json').then(function (response) { return response.json(); }).catch(function () { return {}; }).then(function (config) {
+		UI.$('about').textContent = T('Unofficial community plugin {version} by BerlinStold', { version: config.version || '' });
+	});
+
 	UI.$('useApp').checked = settings.useApp;
 	UI.$('dialog').value = settings.dialog;
 	UI.$('useApp').onchange = function () { save({ useApp: this.checked }); };

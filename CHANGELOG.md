@@ -8,7 +8,8 @@
 - Background plugin instead of system plugin, can be switched off in the "Plugins" tab
 - Translations in the format of Euro-Office (`langs.json`, `de-DE.json`)
 - Releases contain `zotero.plugin`, the package format of Euro-Office
-- Link to the GitHub project in the "Connection" window
+- "Connection" window: clearer descriptions, version and link to the GitHub project
+- Citations are chosen in the browser by default instead of the Zotero window
 
 ## 1.0.1
 

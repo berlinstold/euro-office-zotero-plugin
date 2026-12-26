@@ -232,7 +232,7 @@
 	}
 
 	function connect(reason) {
-		return openWindow('connect', T('Connect Zotero'), [520, 470], { reason: reason || '' });
+		return openWindow('connect', T('Connect Zotero'), [520, 550], { reason: reason || '' });
 	}
 
 	/** Browsers only open the window to Zotero on a click. */

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0-dev
+## 1.1.0
 
 - Citation list: edit citations and the bibliography directly from the list
 - Connection to the Zotero app in Chrome also without the change to `api.js`, through the small Zotero window

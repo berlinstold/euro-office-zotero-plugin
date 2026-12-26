@@ -15,9 +15,7 @@
 
 - `plugins.js` now comes from Euro-Office/plugins and is licensed under Apache-2.0, without additional license terms
 - `LICENSE` is now the unmodified text of the AGPL-3.0
-- The Zotero extension has a new internal id. If you have installed version 1.0.0 or earlier, remove the old
-  "Euro-Office Bridge" (or "Euro-Office-Brücke") in Zotero under Tools → Plugins **before** installing the new
-  `zotero-bridge.xpi`. Addresses you have allowed are kept.
+- The Zotero extension has a new internal id.
 
 ## 1.0.0
 

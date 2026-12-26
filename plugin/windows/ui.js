@@ -9,6 +9,16 @@
 		if (value && value['background-normal']) document.documentElement.style.setProperty('--bg', value['background-normal']);
 	}
 
+	// This script is loaded in the head, the page follows after it. It stays
+	// hidden until it is translated, so that no English text flashes up.
+	document.documentElement.style.visibility = 'hidden';
+	const translated = Promise.all([I18n.loaded, new Promise(function (resolve) {
+		document.addEventListener('DOMContentLoaded', resolve);
+	})]).then(function () {
+		I18n.page();
+		document.documentElement.style.visibility = '';
+	});
+
 	/** Registers the window and calls open with the data passed to it. */
 	function ready(open) {
 		plugin.onThemeChanged = theme;
@@ -21,7 +31,7 @@
 				ready.opened = true;
 				open(data);
 			});
-			plugin.sendToPlugin('onReady', {});
+			translated.then(function () { plugin.sendToPlugin('onReady', {}); });
 		};
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ready.panel) close(null); });
 	}
@@ -59,9 +69,6 @@
 		svg.append(path);
 		return svg;
 	}
-
-	// This script is loaded in the head, the page follows after it.
-	document.addEventListener('DOMContentLoaded', I18n.page);
 
 	window.UI = { ready: ready, close: close, el: el, icon: icon, $: function (id) { return document.getElementById(id); } };
 })(window);

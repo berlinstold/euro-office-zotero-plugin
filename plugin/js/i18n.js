@@ -1,4 +1,7 @@
-/* Texts of the user interface. English is built in, other languages live in translations/. */
+/*
+ * Texts of the user interface. English is built in, other languages live in
+ * translations/ in the format of Euro-Office: langs.json lists the files.
+ */
 (function (window) {
 	'use strict';
 
@@ -12,12 +15,26 @@
 		editor: editor,
 		/** Language the plugin is shown in. */
 		language: 'en',
-		add: function (language, entries) {
-			if (language !== wanted) return;
-			I18n.language = language;
-			texts = entries;
-		},
 	};
+
+	async function read(name) {
+		const response = await fetch('translations/' + name + '.json');
+		if (!response.ok) throw new Error(name + '.json: ' + response.status);
+		return response.json();
+	}
+
+	async function load() {
+		if (wanted === 'en') return;
+		const available = await read('langs');
+		const code = available.filter(function (l) { return l === editor; })[0]
+			|| available.filter(function (l) { return l.split('-')[0] === wanted; })[0];
+		if (!code) return;
+		texts = await read(code);
+		I18n.language = wanted;
+	}
+
+	/** Settles once T() can be used; without a translation the texts stay English. */
+	I18n.loaded = load().catch(function (e) { console.error('Zotero:', e); });
 
 	/** Translates a text; {name} is replaced by the value of the same name. */
 	function T(text, values) {

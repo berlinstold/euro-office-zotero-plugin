@@ -218,18 +218,17 @@
 		return openWindow('connect', T('Connect Zotero'), [520, 470], { reason: reason || '' });
 	}
 
-	/** Safari: the window to Zotero can only be opened by a click. */
+	/** Browsers only open the window to Zotero on a click. */
 	let withoutWindow = false;
 	async function askForWindow(hasKey) {
 		const buttons = [[T('Open Zotero window'), 1, 'zotero-window']];
 		if (hasKey) buttons.push([T('Use zotero.org'), 2]);
 		buttons.push([T('Cancel'), 0]);
-		const answer = await ask(T('Safari can only reach the Zotero app through a small separate window. Keep it open while you write.'), buttons);
+		const answer = await ask(T('This browser can only reach the Zotero app through a small separate window. Keep it open while you write.'), buttons);
 		if (answer !== 1) return answer;
 		if (await Bridge.relay.opened()) return 1;
-		throw new Error(WINDOW_FAILED);
+		throw new Error(T('The Zotero window did not respond. Is Zotero running, and is the extension “Euro-Office Bridge” installed in version 0.2.0 or later? The browser may also be blocking pop-ups for this page.'));
 	}
-	const WINDOW_FAILED = T('The Zotero window did not respond. Is Zotero running, and is the extension “Euro-Office Bridge” installed in version 0.2.0 or later? Safari may also be blocking pop-ups for this page.');
 
 	/** Chooses the way: the Zotero app if it is running, otherwise zotero.org. */
 	async function route() {
@@ -449,7 +448,7 @@
 	plugin.init = function () {
 		if (plugin.init.done) return;
 		plugin.init.done = true;
-		addToolbar();
+		I18n.loaded.then(addToolbar);
 	};
 
 	window.addEventListener('pagehide', function () {

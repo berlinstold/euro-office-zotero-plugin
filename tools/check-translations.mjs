@@ -25,9 +25,14 @@ const placeholders = (text) => (text.match(/\{\w+\}/g) || []).sort().join();
 let problems = 0;
 const report = (file, message) => { problems++; console.error(`${file}: ${message}`); };
 
-for (const file of fs.readdirSync(path.join(root, 'translations'))) {
-	let texts = {};
-	vm.runInNewContext(fs.readFileSync(path.join(root, 'translations', file), 'utf8'), { I18n: { add: (_, entries) => { texts = entries; } } });
+const folder = path.join(root, 'translations');
+const languages = JSON.parse(fs.readFileSync(path.join(folder, 'langs.json'), 'utf8'));
+for (const file of fs.readdirSync(folder)) {
+	if (file !== 'langs.json' && !languages.includes(file.replace(/\.json$/, ''))) report('langs.json', `does not list ${file}`);
+}
+for (const language of languages) {
+	const file = `${language}.json`;
+	const texts = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
 	for (const text of used) if (!(text in texts)) report(file, `missing: ${text}`);
 	for (const text of Object.keys(texts)) {
 		if (!used.has(text)) report(file, `not used: ${text}`);

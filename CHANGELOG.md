@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0-dev
+
+- Chrome and similar browsers can connect to the Zotero app without the change to `api.js`, through the same small
+  window as Safari
+- The installer only allows access to apps on the user's own computer (`loopback-network`), no longer to the local
+  network. `./install.sh update` corrects existing installations. Chrome 142 to 144 do not know this permission yet and
+  use the small window.
+- The plugin is now a background plugin and can be switched off in the "Plugins" tab
+- Translations use the format of Euro-Office (`langs.json`, `de-DE.json`)
+- Releases also contain `zotero.plugin`, the package format of Euro-Office
+
 ## 1.0.1
 
 - `plugins.js` now comes from Euro-Office/plugins and is licensed under Apache-2.0, without additional license terms

@@ -116,6 +116,14 @@ Safari does not allow encrypted pages to reach apps on the same computer. A smal
 the requests on instead. Keep it open while citing; it closes together with the document. If Safari blocks it, allow
 pop-ups for the address of Euro-Office. This doesn't work on iPhone and iPad, though.
 
+Chrome and similar browsers use the same window if `api.js` has not been changed by the installer.
+
+### Services the plugin contacts
+
+- **Zotero app** on the user's own computer (`127.0.0.1:23119`), only after it has been connected
+- **api.zotero.org**, only if a key has been entered
+- **www.zotero.org**, to load citation styles that are not included
+
 ---
 
 ## Formatting the bibliography
@@ -142,9 +150,8 @@ Old bibliographies might not be detected correctly. You may need to delete them 
 
 ### Adding a language
 
-Copy `plugin/translations/de.js` to, for example, `fr.js`, change `'de'` in its first line of code to `'fr'` and
-translate the texts on the right. Then add the file next to `translations/de.js` in `plugin/index.html` and all
-`plugin/window-*.html`. `node tools/check-translations.mjs` reports missing texts.
+Copy `plugin/translations/de-DE.json` to, for example, `fr-FR.json` and translate the texts on the right. Then add
+`"fr-FR"` to `plugin/translations/langs.json`. `node tools/check-translations.mjs` reports missing texts.
 
 ## Versions and releases
 

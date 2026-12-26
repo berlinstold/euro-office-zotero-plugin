@@ -11,10 +11,11 @@
 		}
 	}
 
-	/* ---------- Safari ---------- */
+	/* ---------- Relay window ---------- */
 
 	/*
-	 * Safari forbids encrypted pages any access to the local computer. A separate
+	 * Safari forbids encrypted pages any access to the local computer, and Chromium
+	 * does so if the page around the editor does not pass the permission on. A separate
 	 * window served by Zotero itself is allowed to, so it passes the requests on.
 	 * Browsers only open windows on a click, which is why relay.open() has to be
 	 * called directly from a click.
@@ -101,9 +102,23 @@
 	}
 
 	/** Safari on the Mac; on iPhone and iPad there is no Zotero app with a server. */
-	function needsWindow() {
+	function isSafari() {
 		return location.protocol === 'https:' && /^Apple/.test(navigator.vendor || '') && !(navigator.maxTouchPoints > 1);
 	}
+
+	/**
+	 * Chromium only asks the user if the page that embeds the editor allows it
+	 * (allow="loopback-network"). Up to version 144 the permission had another name.
+	 */
+	function isBlocked() {
+		const policy = document.permissionsPolicy || document.featurePolicy;
+		if (!policy || !policy.features) return false;
+		const known = policy.features();
+		const name = ['loopback-network', 'local-network-access'].filter(function (n) { return known.indexOf(n) >= 0; })[0];
+		return !!name && !policy.allowsFeature(name);
+	}
+
+	function needsWindow() { return isSafari() || isBlocked(); }
 
 	/* ---------- Requests ---------- */
 
@@ -153,8 +168,8 @@
 	}
 
 	function abandon(transaction) {
-		// When the tab is closed; has to work without an answer. The window for
-		// Safari cancels by itself when it closes.
+		// When the tab is closed; has to work without an answer. The relay
+		// window cancels by itself when it closes.
 		if (relay.alive()) return;
 		try {
 			navigator.sendBeacon(BASE + 'cancel', new Blob([JSON.stringify({ transaction: transaction })], { type: 'text/plain' }));

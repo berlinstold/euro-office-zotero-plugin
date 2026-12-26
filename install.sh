@@ -9,7 +9,9 @@ NAME="euro-office-zotero"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # Lets the embedded editor talk to Zotero on the user's own computer.
 OLD='clipboard-write;'
-NEW='clipboard-write; local-network-access; local-network; loopback-network;'
+NEW='clipboard-write; loopback-network;'
+# Versions up to 1.0.1 allowed more than necessary.
+WIDE='clipboard-write; local-network-access; local-network; loopback-network;'
 
 die() { echo "Error: $*" >&2; exit 1; }
 inside() { docker exec -u 0 "$CONTAINER" sh -c "$1"; }
@@ -24,7 +26,7 @@ PLUGIN="$ROOT/sdkjs-plugins/$NAME"
 API="$ROOT/web-apps/apps/api/documents/api.js"
 
 if [ "$ACTION" = "remove" ]; then
-	inside "rm -rf '$PLUGIN'; for f in '$API' '$API.tpl'; do [ -f \"\$f\" ] && sed -i 's/$NEW/$OLD/' \"\$f\"; done; rm -f '$API.gz'"
+	inside "rm -rf '$PLUGIN'; for f in '$API' '$API.tpl'; do [ -f \"\$f\" ] && sed -i 's/$WIDE/$OLD/; s/$NEW/$OLD/' \"\$f\"; done; rm -f '$API.gz'"
 	echo "Plugin removed."
 else
 	[ -f "$HERE/plugin/config.json" ] || die "The folder 'plugin' is missing next to install.sh."
@@ -40,8 +42,8 @@ else
 		&& find '$PLUGIN.new' -type d -exec chmod 755 {} + && find '$PLUGIN.new' -type f -exec chmod 644 {} + \
 		&& find '$PLUGIN.new' -type f \( -name '*.js' -o -name '*.json' -o -name '*.html' -o -name '*.css' -o -name '*.svg' \) -exec gzip -kf9 {} + \
 		&& rm -rf '$PLUGIN' && mv '$PLUGIN.new' '$PLUGIN'"
-	inside "for f in '$API' '$API.tpl'; do [ -f \"\$f\" ] || continue; grep -q loopback-network \"\$f\" || sed -i 's/$OLD/$NEW/' \"\$f\"; done; rm -f '$API.gz'"
-	inside "grep -q loopback-network '$API'" || echo "Note: api.js looks different than expected. The connection to the Zotero app then only works if Euro-Office is not embedded in a page with another address."
+	inside "for f in '$API' '$API.tpl'; do [ -f \"\$f\" ] || continue; sed -i 's/$WIDE/$NEW/' \"\$f\"; grep -q loopback-network \"\$f\" || sed -i 's/$OLD/$NEW/' \"\$f\"; done; rm -f '$API.gz'"
+	inside "grep -q loopback-network '$API'" || echo "Note: api.js looks different than expected. Chrome and similar browsers then connect to the Zotero app through a small window, as Safari does."
 	echo "Installed: Zotero for Euro-Office $(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$HERE/plugin/config.json" | head -1)"
 fi
 

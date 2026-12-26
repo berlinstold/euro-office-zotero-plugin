@@ -22,7 +22,7 @@ UI.ready(function (data) {
 		const info = await Bridge.status(patient ? 60000 : 4000);
 		UI.$('appHelp').hidden = info.state !== 'offline';
 		if (info.state === 'ready') state('appState', 'ready', T('Connected to Zotero {version}', { version: info.zotero }));
-		if (info.state === 'window') state('appState', '', T('Safari needs a small Zotero window for this'));
+		if (info.state === 'window') state('appState', '', T('This browser needs a small Zotero window for this'));
 		if (info.state === 'offline') state('appState', 'problem', T('Zotero does not respond'));
 		if (info.state === 'not-authorized') state('appState', '', T('Zotero found, access not allowed yet'));
 		return info.state;
@@ -34,7 +34,7 @@ UI.ready(function (data) {
 	UI.$('dialog').onchange = function () { save({ dialog: this.value }); };
 
 	UI.$('appConnect').onclick = async function () {
-		// Has to come before anything else, otherwise Safari blocks the window.
+		// Has to come before anything else, otherwise the browser blocks the window.
 		const relay = Bridge.shared();
 		const viaWindow = Bridge.needsWindow() && !relay.alive();
 		const opened = viaWindow && relay.open();
@@ -42,7 +42,7 @@ UI.ready(function (data) {
 		if (viaWindow) {
 			state('appState', '', T('Opening the Zotero window'));
 			if (!opened || !(await relay.opened())) {
-				state('appState', 'problem', opened ? T('Zotero does not respond') : T('Safari blocked the window. Please allow pop-ups for this page.'));
+				state('appState', 'problem', opened ? T('Zotero does not respond') : T('The browser blocked the window. Please allow pop-ups for this page.'));
 				UI.$('appHelp').hidden = !opened;
 				this.disabled = false;
 				return;

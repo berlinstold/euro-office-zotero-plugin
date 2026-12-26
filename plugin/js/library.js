@@ -15,7 +15,9 @@
 		csl(uris) { return Bridge.post('csl', { uris: uris }, 60000); }
 	}
 
-	const collator = new Intl.Collator(I18n.language, { sensitivity: 'base', numeric: true });
+	// The language is only known once the translation has been loaded.
+	let collator;
+	I18n.loaded.then(function () { collator = new Intl.Collator(I18n.language, { sensitivity: 'base', numeric: true }); });
 
 	function sortItems(items, field, descending) {
 		const sign = descending ? -1 : 1;

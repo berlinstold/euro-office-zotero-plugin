@@ -30,7 +30,7 @@ UI.ready(function (data) {
 
 	UI.$('dialogInfo').append(UI.icon('info', 18));
 	fetch('config.json').then(function (response) { return response.json(); }).catch(function () { return {}; }).then(function (config) {
-		UI.$('about').textContent = T('Unofficial community plugin {version} by BerlinStold', { version: config.version || '' });
+		UI.$('version').textContent = (config.version ? ' · v' + config.version : '') + ' · by BerlinStold';
 	});
 
 	UI.$('useApp').checked = settings.useApp;

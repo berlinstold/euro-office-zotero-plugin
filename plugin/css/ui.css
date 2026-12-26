@@ -39,8 +39,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .body { flex: 1; min-height: 0; padding: 14px 16px; overflow: auto; }
 .footer { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--line); }
 .footer .left { margin-right: auto; align-self: center; }
-.footer .about { color: var(--muted); font-size: 12px; text-decoration: none; }
-.footer .about:hover { text-decoration: underline; }
+.footer .about { color: var(--muted); font-size: 12px; }
+.footer .about a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.footer .about a:hover { text-decoration-color: currentColor; }
 svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 [hidden] { display: none !important; }
 

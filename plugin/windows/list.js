@@ -6,14 +6,21 @@ UI.ready(function () {
 	let shown = '';
 
 	function row(entry, number) {
-		return UI.el('button', {
-			class: 'outline-row', 'data-id': entry.id, title: entry.text,
-			onclick: function () { mark(entry.id); plugin.sendToPlugin('onGoto', entry.id); },
-		}, [
-			UI.el('span', { class: 'number', text: number || '' }),
-			UI.el('span', { class: 'what' }, [
-				UI.el('span', { class: 'citation', text: entry.text }),
-				entry.titles.length ? UI.el('span', { class: 'titles', text: entry.titles.join('; ') }) : null,
+		const label = entry.kind === 'bibl' ? T('Edit bibliography') : T('Edit citation');
+		return UI.el('div', { class: 'outline-row', 'data-id': entry.id }, [
+			UI.el('button', {
+				class: 'edit', title: label, 'aria-label': label + ': ' + entry.text,
+				onclick: function () { mark(entry.id); plugin.sendToPlugin('onEdit', { id: entry.id, kind: entry.kind }); },
+			}, [UI.icon('pencil', 15)]),
+			UI.el('button', {
+				class: 'go', title: entry.text,
+				onclick: function () { mark(entry.id); plugin.sendToPlugin('onGoto', entry.id); },
+			}, [
+				UI.el('span', { class: 'number', text: number || '' }),
+				UI.el('span', { class: 'what' }, [
+					UI.el('span', { class: 'citation', text: entry.text }),
+					entry.titles.length ? UI.el('span', { class: 'titles', text: entry.titles.join('; ') }) : null,
+				]),
 			]),
 		]);
 	}
@@ -31,14 +38,17 @@ UI.ready(function () {
 			shown = now;
 			// When rebuilding, keep the scroll position and the focus.
 			const top = box.scrollTop;
-			const active = document.activeElement && document.activeElement.dataset.id;
+			const active = document.activeElement;
+			const focused = active && active.closest('.outline-row');
 			let number = 0;
 			box.replaceChildren.apply(box, data.entries.map(function (entry) {
 				return row(entry, entry.kind === 'item' ? String(++number) : '');
 			}));
 			if (!data.entries.length) box.append(UI.el('p', { class: 'note', text: T('There are no citations in this document yet.') }));
 			box.scrollTop = top;
-			if (active) box.querySelectorAll('.outline-row').forEach(function (node) { if (node.dataset.id === active) node.focus(); });
+			if (focused) box.querySelectorAll('.outline-row').forEach(function (node) {
+				if (node.dataset.id === focused.dataset.id) node.querySelector(active.matches('.edit') ? '.edit' : '.go').focus();
+			});
 			UI.$('count').hidden = !number;
 			UI.$('count').textContent = number === 1 ? T('1 citation') : T('{count} citations', { count: number });
 		}

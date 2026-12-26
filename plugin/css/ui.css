@@ -39,6 +39,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .body { flex: 1; min-height: 0; padding: 14px 16px; overflow: auto; }
 .footer { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--line); }
 .footer .left { margin-right: auto; align-self: center; }
+.footer .about { color: var(--muted); font-size: 12px; text-decoration: none; }
+.footer .about:hover { text-decoration: underline; }
 svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 [hidden] { display: none !important; }
 
@@ -104,11 +106,15 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 
 /* Zitatliste in der Seitenleiste */
 .outline { flex: 1; min-height: 0; overflow: auto; }
-.outline-row {
-	display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; width: 100%; padding: 8px 12px 8px 8px; border: 0;
-	border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; white-space: normal;
+.outline-row { display: flex; border-bottom: 1px solid var(--line); }
+.outline-row button { border: 0; border-radius: 0; background: none; }
+.outline-row button:focus-visible { outline-offset: -2px; }
+.outline-row .edit { flex: none; width: 32px; padding: 0; display: grid; place-items: center; color: var(--muted); }
+.outline-row .edit:hover { color: var(--accent); }
+.outline-row .go {
+	flex: 1; min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 8px 12px 8px 0;
+	text-align: left; white-space: normal;
 }
-.outline-row:focus-visible { outline-offset: -2px; }
 .outline-row[aria-current="true"] { background: var(--selected); }
 .outline-row .number { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .outline-row .citation { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

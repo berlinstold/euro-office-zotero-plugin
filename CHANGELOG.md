@@ -2,14 +2,13 @@
 
 ## 1.1.0-dev
 
-- Chrome and similar browsers can connect to the Zotero app without the change to `api.js`, through the same small
-  window as Safari
-- The installer only allows access to apps on the user's own computer (`loopback-network`), no longer to the local
-  network. `./install.sh update` corrects existing installations. Chrome 142 to 144 do not know this permission yet and
-  use the small window.
-- The plugin is now a background plugin and can be switched off in the "Plugins" tab
-- Translations use the format of Euro-Office (`langs.json`, `de-DE.json`)
-- Releases also contain `zotero.plugin`, the package format of Euro-Office
+- Citation list: edit citations and the bibliography directly from the list
+- Connection to the Zotero app in Chrome also without the change to `api.js`, through the small Zotero window
+- Installer only allows access to apps on the same computer (`loopback-network`), no longer to the local network
+- Background plugin instead of system plugin, can be switched off in the "Plugins" tab
+- Translations in the format of Euro-Office (`langs.json`, `de-DE.json`)
+- Releases contain `zotero.plugin`, the package format of Euro-Office
+- Link to the GitHub project in the "Connection" window
 
 ## 1.0.1
 

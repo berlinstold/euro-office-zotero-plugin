@@ -129,6 +129,7 @@
 			await refreshList();
 		});
 		win.attachEvent('onGoto', goTo);
+		win.attachEvent('onEdit', edit);
 		win.show({
 			url: 'window-list.html', description: T('Citations in this document'), isVisual: true, isModal: false, type: 'panel',
 			isViewer: false, EditorsSupport: ['word'], size: [300, 600], icons: icon('list'), buttons: [],
@@ -170,6 +171,22 @@
 			busy = false;
 			plugin.executeMethod('FocusEditor', []);
 		}
+	}
+
+	/** Edits an entry of the list, as if its button had been clicked with the cursor in it. */
+	async function edit(entry) {
+		if (!busy) {
+			busy = true;
+			let current = null;
+			try {
+				if (await editor.goTo(entry.id) !== false) current = await editor.current();
+			}
+			catch (e) { console.error('Zotero:', e); }
+			finally { busy = false; }
+			// Without the cursor in the entry, the command would insert a new one.
+			if (!current || current.id !== entry.id) return refreshList();
+		}
+		return start(entry.kind === 'bibl' ? 'bibliography' : 'cite');
 	}
 
 	function status(text) {

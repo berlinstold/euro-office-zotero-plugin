@@ -77,21 +77,6 @@ jobs:
             echo "::error file=CHANGELOG.md::No section '## $VERSION' found in CHANGELOG.md"
             exit 1
           fi
-          cat >> notes.md <<EOF
-
-          ---
-
-          **Installation or update on the server** (see README):
-
-          \`\`\`bash
-          cd /mnt/user/appdata
-          wget -O euro-office-zotero.zip https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/euro-office-zotero-plugin.zip
-          unzip -q -o euro-office-zotero.zip && rm euro-office-zotero.zip
-          cd euro-office-zotero-plugin && ./install.sh update <container>
-          \`\`\`
-
-          \`zotero-bridge.xpi\` is the extension for the Zotero app.
-          EOF
           cat notes.md
 
       - name: Build

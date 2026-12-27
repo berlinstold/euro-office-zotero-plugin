@@ -44,24 +44,32 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 
 ---
 
-## Installation on the server
+## Installation on the document server
 
-You need shell access to the machine that runs the Euro-Office container. The example is for **Unraid**; on other
-systems only the folder differs.
+There are two ways to install the plugin. Use one of them, not both.
 
-### 1. Download the latest release
+| | [Installer](#installer-docker) | [`.plugin` file](#plugin-file) |
+|---|---|---|
+| Works with | Docker | every installation of the document server |
+| Changes `api.js` | yes | no |
+| Zotero app in Chrome and similar browsers | direct connection | through a small window, as in [Safari](#safari) |
+
+### Installer (Docker)
+
+You need shell access to the machine that runs the Euro-Office container.
+
+#### 1. Download the latest release
 
 ```bash
-cd /mnt/user/appdata
 wget -O euro-office-zotero.zip https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest/download/euro-office-zotero-plugin.zip
 unzip -q -o euro-office-zotero.zip && rm euro-office-zotero.zip
 ```
 
-### 2. Run the installer
+#### 2. Run the installer
 
 ```bash
-cd /mnt/user/appdata/euro-office-zotero-plugin
-./install.sh install eurooffice-documentserver      # replace with the name of your container
+cd euro-office-zotero-plugin
+./install.sh install <container>      # name of your Euro-Office container
 ```
 
 The installer
@@ -70,58 +78,38 @@ The installer
 2. allows the embedded editor in `api.js` to reach apps on the user's own computer (needed by Chromium-based browsers),
 3. renews the cache tag so that browsers load the new files.
 
-### 3. Reload
+#### 3. Reload
 
 Reload open documents. The tab **Zotero** appears in the toolbar.
 
 > **The plugin lives inside the container.** If the container is created anew, for example after an image update, run
 > the installer again. Running it several times does no harm.
 
-### Update and removal
+#### Update and removal
 
 ```bash
-./install.sh update eurooffice-documentserver    # after downloading a new release (step 1)
-./install.sh remove eurooffice-documentserver
+./install.sh update <container>    # after downloading a new release (step 1)
+./install.sh remove <container>
 ```
 
-### Alternative: `.plugin` file, without changing `api.js`
+### .plugin file
 
-Only the installer changes `api.js`. `zotero.plugin` is a zip file with nothing but the plugin folder, which you mount into
-the container. Use either this or the installer, not both.
+`zotero.plugin` is a zip file with the plugin folder. It belongs into its own folder under `sdkjs-plugins` in the document
+server:
 
-| | Installer | `.plugin` file |
-|---|---|---|
-| Changes `api.js` | yes | no |
-| Zotero app in Chrome and similar browsers | direct connection | through a small window, as in [Safari](#safari) |
-| After the container is recreated | run the installer again | stays installed |
+```bash
+wget https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest/download/zotero.plugin
+unzip -o zotero.plugin -d /var/www/euro-office/documentserver/sdkjs-plugins/zotero
+```
 
-1. Download and unpack the file on the host:
+Then restart the document server and reload open documents.
 
-   ```bash
-   mkdir -p /mnt/user/appdata/euro-office-plugins/zotero
-   cd /mnt/user/appdata/euro-office-plugins
-   wget -O zotero.plugin https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest/download/zotero.plugin
-   unzip -q -o zotero.plugin -d zotero && rm zotero.plugin
-   ```
+**Docker:** unpack the file into a folder on the host and mount that folder to the path above. The plugin then stays
+installed when the container is recreated.
 
-2. Mount the folder. On Unraid, edit the container and add a **Path** (read only):
+**Update:** unpack the new version into the same folder and run `documentserver-flush-cache.sh` in the document server.
 
-   | Field | Value |
-   |---|---|
-   | Container path | `/var/www/euro-office/documentserver/sdkjs-plugins/zotero` |
-   | Host path | `/mnt/user/appdata/euro-office-plugins/zotero` |
-
-   With Docker Compose:
-
-   ```yaml
-   volumes:
-     - /mnt/user/appdata/euro-office-plugins/zotero:/var/www/euro-office/documentserver/sdkjs-plugins/zotero:ro
-   ```
-
-3. Apply the change, which recreates the container, and reload open documents.
-
-To update, repeat step 1 and run `docker exec eurooffice-documentserver documentserver-flush-cache.sh`. To remove the
-plugin, delete the path from the container.
+**Removal:** delete the folder (or the mount) and restart the document server.
 
 Euro-Office is working on a plugin manager that installs `.plugin` files directly. It is not part of 9.3.9 yet.
 
@@ -207,7 +195,6 @@ Versions with a suffix such as `1.1.0-dev` count as work in progress and are not
 To test the current state of `main` on the server:
 
 ```bash
-cd /mnt/user/appdata
 wget -O main.zip https://github.com/berlinstold/euro-office-zotero-plugin/archive/refs/heads/main.zip
 unzip -q -o main.zip && rm main.zip
 cd euro-office-zotero-plugin-main && ./install.sh update <container>

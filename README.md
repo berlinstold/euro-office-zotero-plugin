@@ -84,6 +84,47 @@ Reload open documents. The tab **Zotero** appears in the toolbar.
 ./install.sh remove eurooffice-documentserver
 ```
 
+### Alternative: `.plugin` file, without changing `api.js`
+
+Only the installer changes `api.js`. `zotero.plugin` is a zip file with nothing but the plugin folder, which you mount into
+the container. Use either this or the installer, not both.
+
+| | Installer | `.plugin` file |
+|---|---|---|
+| Changes `api.js` | yes | no |
+| Zotero app in Chrome and similar browsers | direct connection | through a small window, as in [Safari](#safari) |
+| After the container is recreated | run the installer again | stays installed |
+
+1. Download and unpack the file on the host:
+
+   ```bash
+   mkdir -p /mnt/user/appdata/euro-office-plugins/zotero
+   cd /mnt/user/appdata/euro-office-plugins
+   wget -O zotero.plugin https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest/download/zotero.plugin
+   unzip -q -o zotero.plugin -d zotero && rm zotero.plugin
+   ```
+
+2. Mount the folder. On Unraid, edit the container and add a **Path** (read only):
+
+   | Field | Value |
+   |---|---|
+   | Container path | `/var/www/euro-office/documentserver/sdkjs-plugins/zotero` |
+   | Host path | `/mnt/user/appdata/euro-office-plugins/zotero` |
+
+   With Docker Compose:
+
+   ```yaml
+   volumes:
+     - /mnt/user/appdata/euro-office-plugins/zotero:/var/www/euro-office/documentserver/sdkjs-plugins/zotero:ro
+   ```
+
+3. Apply the change, which recreates the container, and reload open documents.
+
+To update, repeat step 1 and run `docker exec eurooffice-documentserver documentserver-flush-cache.sh`. To remove the
+plugin, delete the path from the container.
+
+Euro-Office is working on a plugin manager that installs `.plugin` files directly. It is not part of 9.3.9 yet.
+
 ---
 
 ## Connecting Zotero
@@ -143,7 +184,7 @@ Old bibliographies might not be detected correctly. You may need to delete them 
 - "Unfiled items" is only available with the Zotero app.
 - Rewriting single entries of the bibliography, or adding items that are not cited, is only possible in the window of
   the Zotero app.
-- The plugin lives inside the container and has to be installed again when the container is recreated.
+- Installed with the installer, the plugin lives inside the container and has to be installed again when the container is recreated.
 - The plugin loads automatically once you open a document. It utilizes a separate tab and doesn't use the "plugin" tab. This is not adhering to official Euro-Office plugin guidelines. This would need to be changed before deploying it as an official plugin. Right now, it's a community plugin not affiliated with the official Euro-Office repo.
 - English is the standard language. There is a German translation. All other languages are missing right now.
 

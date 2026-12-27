@@ -1,14 +1,14 @@
 # Zotero for Euro-Office
 
-A Zotero plugin for the text editor of **Euro-Office 9.3**, modelled on the Zotero plugin for Word:
+This is an unofficial community-made Zotero plugin for the text editor of **Euro-Office 9.3** with extended functionality:
 
 - **Libraries and collections:** browse your Zotero library as a tree instead of searching for everything
-- **Works with the Zotero app:** use Zotero's own citation window, just like in Word
-- **Works without the app:** connect zotero.org on devices where Zotero is not installed
+- **Works with the Zotero app:** use Zotero's own citation window, just like in Word (this alters Euro-Office's api.js, so proceed with caution)
+- **Works without the app:** connect your account on zotero.org on devices where Zotero is not installed
 - **Proper bibliography:** one real paragraph per entry, so justified text and hanging indents work
 - **Citation list:** a side panel with all citations in reading order; click one to jump to it
 
-The interface is available in **English and German** and follows the language of Euro-Office.
+The official Zotero plugin can be found [here](https://github.com/Euro-Office/plugins/tree/main/sdkjs-plugins/content/zotero). It is taken from ONLYOFFICE and is missing most of the functionality listed above.
 
 <img width="1512" height="802" alt="screenshot_libraries" src="https://github.com/user-attachments/assets/7079f695-3b0b-483e-ab9f-806ac0559ca2" />
 

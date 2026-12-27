@@ -3,7 +3,7 @@
 This is an unofficial community-made Zotero plugin for the text editor of **Euro-Office 9.3** with extended functionality:
 
 - **Libraries and collections:** browse your Zotero library as a tree instead of searching for everything
-- **Works with the Zotero app:** use Zotero's own citation window, just like in Word (this alters Euro-Office's api.js, so proceed with caution)
+- **Works with the Zotero app:** use Zotero's own citation window, just like in Word (the installer alters Euro-Office's api.js for this, so proceed with caution; the `.plugin` file does not)
 - **Works without the app:** connect your account on zotero.org on devices where Zotero is not installed
 - **Proper bibliography:** one real paragraph per entry, so justified text and hanging indents work
 - **Citation list:** a side panel with all citations in reading order; click one to jump to it

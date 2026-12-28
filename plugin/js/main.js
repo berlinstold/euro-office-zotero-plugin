@@ -274,7 +274,24 @@
 		return null;
 	}
 
+	// Both citation dialogs ultimately write ADDIN fields. Desktop drops their
+	// metadata on ODT export, so warn before routing or changing the document.
+	let acceptedOdt = '';
+	async function confirmOdt() {
+		const path = Odt.currentPath();
+		if (!path || path === acceptedOdt) return true;
+		const advice = pendingImport && pendingImport.path === path
+			? T('To keep the existing citations editable, cancel and use Zotero → Citation list → Import existing Zotero citations. Open the new DOCX before adding citations.')
+			: T('To keep citations editable, cancel and save the document as DOCX before adding citations.');
+		const answer = await ask(T('Saving as ODT in Euro-Office turns Zotero citations and the bibliography into plain text. You will lose the links to Zotero.') + '\n\n' + advice,
+			[[T('Cancel'), 0], [T('Continue in ODT'), 1]]);
+		if (answer !== 1) return false;
+		acceptedOdt = path;
+		return true;
+	}
+
 	async function execute(name) {
+		if ((name === 'cite' || name === 'bibliography') && !(await confirmOdt())) return;
 		const way = await route();
 		if (!way) return;
 		await editor.settled();

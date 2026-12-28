@@ -281,7 +281,7 @@
 		const path = Odt.currentPath();
 		if (!path || path === acceptedOdt) return true;
 		const advice = pendingImport && pendingImport.path === path
-			? T('To keep the existing citations editable, cancel and use Zotero → Citation list → Import existing Zotero citations. Open the new DOCX before adding citations.')
+			? T('To keep the existing citations editable, cancel and use Zotero → Citation list → Import existing Zotero citations. Add new citations in the DOCX copy.')
 			: T('To keep citations editable, cancel and save the document as DOCX before adding citations.');
 		const answer = await ask(T('Saving as ODT in Euro-Office turns Zotero citations and the bibliography into plain text. You will lose the links to Zotero.') + '\n\n' + advice,
 			[[T('Cancel'), 0], [T('Continue in ODT'), 1]]);
@@ -493,7 +493,9 @@
 				summary: T('This ODT contains {found}.', { found: found }),
 				infoLabel: T('Why use DOCX?'),
 				info: T('Euro-Office only partially supports Zotero ReferenceMarks in ODT files. Use “Create DOCX copy” here to keep citations editable. “Save As” alone loses the Zotero links.'),
-				text: T('Create a DOCX copy from the saved ODT, then open the copy to edit your citations. The original file stays unchanged.'),
+				text: Odt.canOpenCopy()
+					? T('Choose where to save the DOCX copy. It will open automatically with editable citations. The saved ODT stays unchanged.')
+					: T('Create a DOCX copy from the saved ODT, then open the copy to edit your citations. The original file stays unchanged.'),
 				buttons: [[T('Create DOCX copy'), 1], [T('Not now'), 0]],
 			});
 			if (!answer) return;

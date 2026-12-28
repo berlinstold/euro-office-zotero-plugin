@@ -250,6 +250,38 @@
 		return input && { path: path, count: input.count };
 	}
 
+	function canOpenCopy() {
+		const desktop = window.AscDesktopEditor;
+		return ['SaveFilenameDialog', 'DownloadFiles', 'getLocalFileSize', 'SetDropFiles', 'DropOfficeFiles', 'ClearDropFiles'].every(
+			name => typeof desktop[name] === 'function');
+	}
+
+	async function saveCopy(name, blob) {
+		if (!canOpenCopy()) {
+			const link = document.createElement('a');
+			link.download = name;
+			link.href = URL.createObjectURL(blob);
+			link.click();
+			setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+			return;
+		}
+
+		const desktop = window.AscDesktopEditor;
+		const path = await new Promise(resolve => desktop.SaveFilenameDialog(name, resolve));
+		if (!path) return;
+		if (!/\.docx$/i.test(path)) throw new Error(T('Choose a file name ending in .docx.'));
+		const url = URL.createObjectURL(blob);
+		try {
+			await new Promise(resolve => desktop.DownloadFiles([url], [path], resolve));
+		}
+		finally { URL.revokeObjectURL(url); }
+		if (desktop.getLocalFileSize(path) !== blob.size) throw new Error(T('Could not save the DOCX copy.'));
+		// Use Desktop's local file handler, just as when dropping a document onto the editor.
+		desktop.SetDropFiles([path]);
+		try { desktop.DropOfficeFiles(); }
+		finally { desktop.ClearDropFiles(); }
+	}
+
 	async function save(input) {
 		if (currentPath() !== input.path) mismatch();
 		const odt = await readOdt(input.path);
@@ -260,12 +292,9 @@
 		let result;
 		try { result = restore(source, new Uint8Array(file.get())); }
 		finally { file.close(); }
-		const link = document.createElement('a');
-		link.download = input.path.split(/[\\/]/).pop().replace(/\.odt$/i, '-Zotero.docx');
-		link.href = URL.createObjectURL(new Blob([result], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-		link.click();
-		setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+		const name = input.path.split(/[\\/]/).pop().replace(/\.odt$/i, '-Zotero.docx');
+		await saveCopy(name, new Blob([result], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
 	}
 
-	window.Odt = { scan: scan, save: save, currentPath: currentPath };
+	window.Odt = { scan: scan, save: save, currentPath: currentPath, canOpenCopy: canOpenCopy };
 })(window);

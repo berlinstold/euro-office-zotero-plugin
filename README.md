@@ -47,9 +47,10 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 ## Import existing Zotero citations from LibreOffice
 
 Open the saved ODT in Euro-Office Desktop. If it contains Zotero ReferenceMarks and the editor
-has no active Zotero fields, the plugin offers to **Create DOCX copy**. Choose where to save it,
-then open that copy to edit citations. After **Not now**, you can return to **Zotero → Citation list**
-to import later.
+has no active Zotero fields, the plugin offers to **Create DOCX copy**. Choose where to save it.
+The copy opens automatically for editing and the original ODT stays open. If your version of
+Desktop lacks this feature, the prompt tells you to open the saved copy yourself.
+After **Not now**, you can return to **Zotero → Citation list** to import later.
 
 The plugin reads the saved ODT locally and uses Desktop's converter. It restores citation metadata
 and the bibliography in a new DOCX. Unsaved edits in the current window are outside that copy.

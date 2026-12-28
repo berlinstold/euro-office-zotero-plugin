@@ -489,9 +489,13 @@
 			if ((await editor.fields()).length) return;
 			const count = pendingImport.count;
 			const found = count === 1 ? T('1 citation') : T('{count} citations', { count: count });
-			const answer = await ask(T('Import existing Zotero citations?') + '\n\n'
-				+ T('This ODT contains {found}. Create a DOCX copy with editable citations from the saved file, then open the copy to continue editing.', { found: found }),
-				[[T('Create DOCX copy'), 1], [T('Not now'), 0]]);
+			const answer = await openWindow('message', T('Import existing Zotero citations?'), [460, 202], {
+				summary: T('This ODT contains {found}.', { found: found }),
+				infoLabel: T('Why use DOCX?'),
+				info: T('Euro-Office only partially supports Zotero ReferenceMarks in ODT files. Use “Create DOCX copy” here to keep citations editable. “Save As” alone loses the Zotero links.'),
+				text: T('Create a DOCX copy from the saved ODT, then open the copy to edit your citations. The original file stays unchanged.'),
+				buttons: [[T('Create DOCX copy'), 1], [T('Not now'), 0]],
+			});
 			if (!answer) return;
 			status(T('Importing Zotero citations'));
 			await Odt.save(pendingImport);

@@ -33,7 +33,7 @@ UI.ready(function () {
 	}
 
 	plugin.attachEvent('onList', function (data) {
-		const now = JSON.stringify(data.entries);
+		const now = JSON.stringify([data.entries, data.canImport]);
 		if (now !== shown) {
 			shown = now;
 			// When rebuilding, keep the scroll position and the focus.
@@ -44,7 +44,12 @@ UI.ready(function () {
 			box.replaceChildren.apply(box, data.entries.map(function (entry) {
 				return row(entry, entry.kind === 'item' ? String(++number) : '');
 			}));
-			if (!data.entries.length) box.append(UI.el('p', { class: 'note', text: T('There are no citations in this document yet.') }));
+			if (data.canImport) {
+				box.append(UI.el('div', { class: 'note' }, [UI.el('button', {
+					class: 'import-citations', text: T('Import existing Zotero citations'), onclick: function () { plugin.sendToPlugin('onImport', {}); },
+				})]));
+			}
+			else if (!data.entries.length) box.append(UI.el('p', { class: 'note', text: T('There are no citations in this document yet.') }));
 			box.scrollTop = top;
 			if (focused) box.querySelectorAll('.outline-row').forEach(function (node) {
 				if (node.dataset.id === focused.dataset.id) node.querySelector(active.matches('.edit') ? '.edit' : '.go').focus();

@@ -44,6 +44,18 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 
 ---
 
+## Import existing Zotero citations from LibreOffice
+
+Open the saved ODT in Euro-Office Desktop. If it contains Zotero ReferenceMarks and the editor
+has no active Zotero fields, the plugin offers to **Create DOCX copy**. Choose where to save it,
+then open that copy to edit citations. After **Not now**, you can return to **Zotero → Citation list**
+to import later.
+
+The plugin reads the saved ODT locally and uses Desktop's converter. It restores citation metadata
+and the bibliography in a new DOCX. Unsaved edits in the current window are outside that copy.
+The import stops if it cannot match the marked passages. It requires live LibreOffice ReferenceMarks
+and supports one Zotero bibliography.
+
 ## Installation on the document server
 
 There are two ways to install the plugin. Use one of them, not both.
@@ -204,7 +216,7 @@ cd euro-office-zotero-plugin-main && ./install.sh update <container>
 
 [AGPL-3.0-or-later](LICENSE). Contains [citeproc-js](https://github.com/Juris-M/citeproc-js) (CPAL-1.0 or AGPL-3.0),
 `plugins.js` by Ascensio System SIA from
-[Euro-Office/plugins](https://github.com/Euro-Office/plugins) ([Apache-2.0](plugin/vendor/plugins.LICENSE.txt)) as well as citation styles and locales of the
+[Euro-Office/plugins](https://github.com/Euro-Office/plugins) ([Apache-2.0](plugin/vendor/plugins.LICENSE.txt)), [fflate 0.8.4](https://github.com/101arrowz/fflate) ([MIT](plugin/vendor/fflate.LICENSE.txt)), and citation styles and locales of the
 [CSL project](https://citationstyles.org/) (CC BY-SA 3.0).
 
 Bug reports and suggestions are welcome under *Issues*.

@@ -130,6 +130,7 @@
 		});
 		win.attachEvent('onGoto', goTo);
 		win.attachEvent('onEdit', edit);
+		win.attachEvent('onImport', offerImport);
 		win.show({
 			url: 'window-list.html', description: T('Citations in this document'), isVisual: true, isModal: false, type: 'panel',
 			isViewer: false, EditorsSupport: ['word'], size: [300, 600], icons: icon('list'), buttons: [],
@@ -143,7 +144,7 @@
 		// Euro-Office returns the fields in reading order, including those in footnotes.
 		const entries = Citations.outline(await editor.fields());
 		const current = await editor.current();
-		const data = { entries: entries, current: current ? current.id : '' };
+		const data = { entries: entries, current: current ? current.id : '', canImport: !!pendingImport && !entries.length && Odt.currentPath() === pendingImport.path };
 		const now = JSON.stringify(data);
 		if (!list.win || now === list.sent) return;
 		list.sent = now;
@@ -460,12 +461,47 @@
 		},
 	};
 
+	/* ---------- Import from LibreOffice ---------- */
+
+	let pendingImport = null;
+
+	async function offerImport() {
+		if (busy || !pendingImport) return;
+		busy = true;
+		try {
+			if ((await editor.fields()).length) return;
+			const count = pendingImport.count;
+			const found = count === 1 ? T('1 citation') : T('{count} citations', { count: count });
+			const answer = await ask(T('Import existing Zotero citations?') + '\n\n'
+				+ T('This ODT contains {found}. Create a DOCX copy with editable citations from the saved file, then open the copy to continue editing.', { found: found }),
+				[[T('Create DOCX copy'), 1], [T('Not now'), 0]]);
+			if (!answer) return;
+			status(T('Importing Zotero citations'));
+			await Odt.save(pendingImport);
+		}
+		catch (e) {
+			console.error('Zotero:', e);
+			await ask(T('Could not import the Zotero citations.') + '\n' + e.message, [['OK', 1]]);
+		}
+		finally {
+			status('');
+			busy = false;
+		}
+	}
+
+	async function checkOdt() {
+		pendingImport = await Odt.scan();
+		if (!pendingImport) return;
+		await refreshList();
+		await offerImport();
+	}
+
 	/* ---------- Start ---------- */
 
 	plugin.init = function () {
 		if (plugin.init.done) return;
 		plugin.init.done = true;
-		I18n.loaded.then(addToolbar);
+		I18n.loaded.then(addToolbar).then(checkOdt).catch(function (e) { console.error('Zotero:', e); });
 	};
 
 	window.addEventListener('pagehide', function () {

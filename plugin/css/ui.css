@@ -117,6 +117,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 
 /* Zitatliste in der Seitenleiste */
 .outline { flex: 1; min-height: 0; overflow: auto; }
+.outline .import-citations { white-space: normal; }
 .outline-row { display: flex; border-bottom: 1px solid var(--line); }
 .outline-row button { border: 0; border-radius: 0; background: none; }
 .outline-row button:focus-visible { outline-offset: -2px; }

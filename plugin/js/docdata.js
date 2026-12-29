@@ -76,5 +76,13 @@
 			.replace(/("fieldType"\s*:\s*")Http"/, '$1Field"');
 	}
 
-	window.DocData = { parse: parse, serialize: serialize, toApp: toApp, fromApp: fromApp, random: random };
+	/** Other word processors store their own field types, for example "ReferenceMark". */
+	function fromTransfer(text) {
+		const data = parse(text);
+		data.prefs.fieldType = 'Field';
+		data.style.bibliographyStyleHasBeenSet = false;
+		return serialize(data);
+	}
+
+	window.DocData = { parse: parse, serialize: serialize, toApp: toApp, fromApp: fromApp, fromTransfer: fromTransfer, random: random };
 })(window);

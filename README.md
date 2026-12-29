@@ -44,6 +44,14 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 - Around 30 citation styles are included, all others are loaded from zotero.org when needed.
 - Light and dark theme follow Euro-Office.
 
+### Documents from LibreOffice
+
+Euro-Office drops Zotero citations when it opens an ODT file. To keep them editable:
+
+1. In LibreOffice, save a copy as `.docx`.
+2. In that copy, open Zotero's *Document Preferences*, choose *Switch to a Different Word Processor…* and save.
+3. Open the copy in Euro-Office. The plugin offers to restore the citations.
+
 ---
 
 ## Installation on the document server

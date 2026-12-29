@@ -80,11 +80,14 @@
 			return result.value;
 		}
 
-		/** Creates a field at the writing position. */
-		async addField(value, content) {
+		/**
+		 * Creates a field at the writing position.
+		 * @param {number} [known] how many fields with this code there are already
+		 */
+		async addField(value, content, known) {
 			const count = async () => (await this.method('GetAllAddinFields') || [])
 				.filter(function (raw) { return raw.Value === value; }).length;
-			const before = await count();
+			const before = known === undefined ? await count() : known;
 			const added = async () => {
 				const current = await this.method('GetCurrentAddinField');
 				return (current && current.Value === value) || (await count()) > before;

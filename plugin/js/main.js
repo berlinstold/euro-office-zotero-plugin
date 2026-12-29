@@ -284,17 +284,57 @@
 	}
 
 	async function execute(name) {
-		if ((name === 'cite' || name === 'bibliography') && !(await confirmFormat())) return;
+		const transfer = name !== 'unlink' && await Transfer.detect(editor);
+		if ((transfer || name === 'cite' || name === 'bibliography') && !(await confirmFormat())) return;
 		const way = await route();
 		if (!way) return;
 		await editor.settled();
 		await editor.cleanUp();
 		if (way.app) {
 			status(T('Continue in the Zotero window'));
-			return integration.run(APP_COMMANDS[name], docId);
+			integration.unreadable = 0;
+			await integration.run(APP_COMMANDS[name], docId, transfer);
+			return reportUnreadable(integration.unreadable);
 		}
+		if (transfer) return importTransfer(way.library);
 		try { await COMMANDS[name](way.library); }
 		finally { await editor.restoreCursor(); }
+	}
+
+	/* ---------- Documents from other word processors ---------- */
+
+	async function importTransfer(library) {
+		status(T('Restoring citations'));
+		const result = await Transfer.run(editor);
+		if (!result.found) throw new Error(T('No Zotero data was found in this document.'));
+		const citations = await new Citations(editor).read();
+		if (!(await ensureStyle(citations))) return;
+		// The original text of the citations is not known, so all are written again.
+		citations.citations.forEach(function (field) {
+			delete field.json.properties.dontUpdate;
+			field.json.properties.formattedCitation = '';
+		});
+		await citations.pull(library);
+		await citations.build();
+		await citations.write();
+		await reportUnreadable(result.unreadable);
+	}
+
+	async function reportUnreadable(count) {
+		if (count) await ask(T('{count} citations could not be read. They are still in the text as links to zotero.org.', { count: count }), [['OK', 1]]);
+	}
+
+	/** Offers the conversion as soon as such a document is opened. */
+	async function offerTransfer() {
+		if (busy || (plugin.info && plugin.info.isViewMode) || !(await Transfer.detect(editor)) || busy) return;
+		busy = true;
+		let answer = 0;
+		try {
+			answer = await ask(T('This document was prepared by Zotero in another word processor. Should its citations be made editable in Euro-Office?'),
+				[[T('Restore citations'), 1], [T('Later'), 0]]);
+		}
+		finally { busy = false; }
+		if (answer) await start('refresh');
 	}
 
 	/* ---------- Commands without the app's windows ---------- */
@@ -476,7 +516,7 @@
 	plugin.init = function () {
 		if (plugin.init.done) return;
 		plugin.init.done = true;
-		I18n.loaded.then(addToolbar);
+		I18n.loaded.then(addToolbar).then(offerTransfer).catch(function (e) { console.error('Zotero:', e); });
 	};
 
 	window.addEventListener('pagehide', function () {

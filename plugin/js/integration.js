@@ -17,7 +17,12 @@
 			this.transaction = null;
 		}
 
-		async run(command, docId) {
+		/**
+		 * @param {boolean} [transfer] the document comes from another word processor.
+		 *   Zotero then asks whether to convert it instead of running the command.
+		 */
+		async run(command, docId, transfer) {
+			this.transfer = !!transfer;
 			this.transaction = DocData.random(12);
 			this.pending = new Map();
 			this.codes = {};
@@ -53,7 +58,7 @@
 			if (name === 'Application.getActiveDocument') {
 				return {
 					documentID: 'euro-office', outputFormat: 'html', processorName: 'Euro-Office',
-					supportedNotes: ['footnotes', 'endnotes'], supportsImportExport: false,
+					supportedNotes: ['footnotes', 'endnotes'], supportsImportExport: this.transfer,
 					supportsTextInsertion: true, supportsCitationMerging: false,
 				};
 			}
@@ -134,7 +139,17 @@
 		document_activate() { window.focus(); return null; }
 		document_canInsertField() { return true; }
 
-		async document_getDocumentData() { return DocData.toApp(await this.editor.getData()); }
+		async document_getDocumentData() {
+			if (this.transfer) return Transfer.MARKER;
+			return DocData.toApp(await this.editor.getData());
+		}
+
+		async document_importDocument() {
+			const result = await Transfer.run(this.editor);
+			this.transfer = false;
+			this.unreadable = result.unreadable;
+			return result.found;
+		}
 
 		async document_setDocumentData(data) {
 			await this.flush();

@@ -324,9 +324,29 @@
 		if (count) await ask(T('{count} citations could not be read. They are still in the text as links to zotero.org.', { count: count }), [['OK', 1]]);
 	}
 
-	/** Offers the conversion as soon as such a document is opened. */
-	async function offerTransfer() {
-		if (busy || (plugin.info && plugin.info.isViewMode) || !(await Transfer.detect(editor)) || busy) return;
+	/**
+	 * Euro-Office drops the citations of LibreOffice while opening the file, but
+	 * keeps the settings that Zotero has stored in the document.
+	 */
+	async function warnAboutLostCitations() {
+		const data = await editor.getData();
+		if (!/fieldType"(\s*:\s*| value=)"(ReferenceMark|Bookmark)"/.test(data)) return;
+		const id = DocData.parse(data).sessionID;
+		if (Settings.isHidden(id)) return;
+		await editor.settled();
+		if (busy || (await editor.fields()).length) return;
+		busy = true;
+		let answer = 0;
+		try { answer = await ask(T('This document seems to have contained Zotero citations from LibreOffice. Euro-Office turned them into plain text when opening it. If you edit the document here, their link to Zotero is lost for good.') + '\n\n' + T('To keep them editable, close the document without changing it. In LibreOffice, save a copy as DOCX, choose “Switch to a Different Word Processor…” in Zotero\'s document preferences, save again and open that copy here.'), [['OK', 1], [T('Do not show again for this document'), 2]]); }
+		finally { busy = false; }
+		if (answer === 2) Settings.hide(id);
+	}
+
+	/** Looks at a document from another word processor as soon as it is opened. */
+	async function checkDocument() {
+		if (busy || (plugin.info && plugin.info.isViewMode)) return;
+		if (!(await Transfer.detect(editor))) return warnAboutLostCitations();
+		if (busy) return;
 		busy = true;
 		let answer = 0;
 		try {
@@ -516,7 +536,7 @@
 	plugin.init = function () {
 		if (plugin.init.done) return;
 		plugin.init.done = true;
-		I18n.loaded.then(addToolbar).then(offerTransfer).catch(function (e) { console.error('Zotero:', e); });
+		I18n.loaded.then(addToolbar).then(checkDocument).catch(function (e) { console.error('Zotero:', e); });
 	};
 
 	window.addEventListener('pagehide', function () {

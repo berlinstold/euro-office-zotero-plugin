@@ -30,5 +30,9 @@
 		return true;
 	}
 
-	window.Settings = { read: read, write: write };
+	/** Documents whose note about lost citations should not appear again. */
+	function isHidden(id) { return (read().hidden || []).indexOf(id) >= 0; }
+	function hide(id) { return write({ hidden: (read().hidden || []).concat(id).slice(-200) }); }
+
+	window.Settings = { read: read, write: write, isHidden: isHidden, hide: hide };
 })(window);

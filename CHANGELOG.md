@@ -2,7 +2,7 @@
 
 ## 1.2.0-dev
 
-- Citations from LibreOffice and other word processors can be taken over with Zotero's "Switch to a Different Word Processor…"
+- Citations from LibreOffice and other word processors can be taken over with Zotero's "Switch to a Different Word Processor…" (suggested by @drcelsobat in #2)
 - Warning when a document is opened whose LibreOffice citations Euro-Office has turned into plain text
 - Warning before citing in ODT files, because Euro-Office saves citations there as plain text
 - "Connection" window: "in Euro-Office" instead of "in the browser"

@@ -8,6 +8,8 @@ This is an unofficial community-made Zotero plugin for the text editor of **Euro
 - **Proper bibliography:** one real paragraph per entry, so justified text and hanging indents work
 - **Citation list:** a side panel with all citations in reading order; click one to jump to it
 
+Made for the Euro-Office document-server. Compatibility with the Euro-Office Desktop Editor is planned for v.1.2.0.
+
 The official Zotero plugin can be found [here](https://github.com/Euro-Office/plugins/tree/main/sdkjs-plugins/content/zotero). It is taken from ONLYOFFICE and is missing most of the functionality listed above.
 
 <img width="1512" height="802" alt="screenshot_libraries" src="https://github.com/user-attachments/assets/7079f695-3b0b-483e-ab9f-806ac0559ca2" />

@@ -3,6 +3,10 @@
 	'use strict';
 
 	const BASE = 'http://127.0.0.1:23119/eurooffice/';
+	const isDesktop = location.protocol === 'file:';
+	const desktopSession = isDesktop
+		? Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+		: '';
 
 	class BridgeError extends Error {
 		constructor(reason, message) {
@@ -88,18 +92,20 @@
 	 * The window belongs to the plugin page that stays loaded. Dialogs share
 	 * that page's connection.
 	 */
-	function shared() {
-		if (window.isZoteroMain) return relay;
+	function sharedBridge() {
+		if (window.isZoteroMain) return window.Bridge;
 		try {
 			for (let i = 0; i < window.parent.frames.length; i++) {
 				try {
 					const frame = window.parent.frames[i];
-					if (frame.isZoteroMain) return frame.Bridge.relay;
+					if (frame.isZoteroMain) return frame.Bridge;
 				} catch (e) { /* foreign page */ }
 			}
 		} catch (e) { /* no access */ }
-		return relay;
+		return window.Bridge;
 	}
+
+	function shared() { return sharedBridge().relay; }
 
 	/** Safari on the Mac; on iPhone and iPad there is no Zotero app with a server. */
 	function isSafari() {
@@ -118,12 +124,16 @@
 		return !!name && !policy.allowsFeature(name);
 	}
 
-	function needsWindow() { return isSafari() || isBlocked(); }
+	function needsWindow() { return !isDesktop && (isSafari() || isBlocked()); }
 
 	/* ---------- Requests ---------- */
 
+	function requestBody(data) {
+		return JSON.stringify(isDesktop ? { ...data, desktopSession } : data || {});
+	}
+
 	async function request(path, data, timeout) {
-		if (shared().alive()) return shared().post(path, data, timeout);
+		if (!isDesktop && shared().alive()) return shared().post(path, data, timeout);
 		const controller = new AbortController();
 		const timer = timeout && setTimeout(function () { controller.abort(); }, timeout);
 		try {
@@ -132,7 +142,7 @@
 			const response = await fetch(BASE + path, {
 				method: 'POST',
 				headers: { 'Content-Type': 'text/plain' },
-				body: JSON.stringify(data || {}),
+				body: requestBody(data),
 				signal: controller.signal,
 				credentials: 'omit',
 			});
@@ -147,6 +157,9 @@
 	}
 
 	async function post(path, data, timeout) {
+		// Desktop dialogs use the session held by the editor's background plugin.
+		const owner = isDesktop ? sharedBridge() : window.Bridge;
+		if (owner !== window.Bridge) return owner.post(path, data, timeout);
 		const response = await request(path, data, timeout);
 		let result = null;
 		try { result = JSON.parse(response.body); } catch (e) { /* empty */ }
@@ -172,7 +185,7 @@
 		// window cancels by itself when it closes.
 		if (relay.alive()) return;
 		try {
-			navigator.sendBeacon(BASE + 'cancel', new Blob([JSON.stringify({ transaction: transaction })], { type: 'text/plain' }));
+			navigator.sendBeacon(BASE + 'cancel', new Blob([requestBody({ transaction: transaction })], { type: 'text/plain' }));
 		} catch (e) { /* does not matter */ }
 	}
 

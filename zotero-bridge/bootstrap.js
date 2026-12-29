@@ -11,6 +11,9 @@
 
 const PREFIX = '/eurooffice/';
 const PREF_ORIGINS = 'extensions.zotero.eurooffice.origins';
+const FILE_ORIGIN = 'file://';
+const FILE_SESSION_PREFIX = 'file-session:';
+const FILE_SESSION_IDLE_MS = 60 * 60 * 1000;
 const COMMANDS = ['addEditCitation', 'addEditBibliography', 'setDocPrefs', 'refresh', 'removeCodes', 'addNote'];
 
 /** Zotero shows this in its own language; everything but German is English. */
@@ -22,6 +25,8 @@ let bridgeVersion = '0';
 let registered = [];
 let promptOpen = false;
 const deniedOrigins = new Set();
+const fileSessions = new Map();
+let runningSession = '';
 
 function getOrigins() {
 	try {
@@ -37,6 +42,24 @@ function allowOrigin(origin) {
 	let list = getOrigins();
 	if (!list.includes(origin)) list.push(origin);
 	Services.prefs.setStringPref(PREF_ORIGINS, JSON.stringify(list));
+}
+
+function isFileSession(origin) {
+	return origin.startsWith(FILE_SESSION_PREFIX);
+}
+
+function isAuthorized(origin) {
+	if (!isFileSession(origin)) return getOrigins().includes(origin);
+
+	const now = Date.now();
+	// The citation window may stay open longer than a session lasts.
+	const running = origin === runningSession && Zotero.HTTPIntegrationClient.inProgress;
+	if (!running && !(fileSessions.get(origin) > now)) {
+		fileSessions.delete(origin);
+		return false;
+	}
+	fileSessions.set(origin, now + FILE_SESSION_IDLE_MS);
+	return true;
 }
 
 function validOrigin(origin) {
@@ -60,7 +83,7 @@ function reply(origin, code, data) {
 		code,
 		{
 			'Content-Type': 'application/json; charset=utf-8',
-			'Access-Control-Allow-Origin': origin,
+			'Access-Control-Allow-Origin': isFileSession(origin) ? FILE_ORIGIN : origin,
 			Vary: 'Origin',
 			'Cache-Control': 'no-store',
 		},
@@ -81,8 +104,9 @@ function endpoint(name, handler, { open = false } = {}) {
 		allowRequestsFromUnsafeWebContent: true,
 		init: async function (request) {
 			let origin = originOf(request);
-			if (!validOrigin(origin)) return 403;
-			if (!open && !getOrigins().includes(origin)) {
+			const fromLocalFile = request.headers.origin === FILE_ORIGIN;
+			if (!fromLocalFile && !validOrigin(origin)) return 403;
+			if (!fromLocalFile && !open && !isAuthorized(origin)) {
 				return reply(origin, 403, { error: 'not-authorized' });
 			}
 			let data = {};
@@ -91,6 +115,17 @@ function endpoint(name, handler, { open = false } = {}) {
 			}
 			catch (e) {
 				return reply(origin, 400, { error: 'bad-request' });
+			}
+			if (fromLocalFile) {
+				const token = data && data.desktopSession;
+				if (typeof token !== 'string' || !/^[a-f0-9]{32}$/.test(token)) {
+					return reply(FILE_ORIGIN, 403, { error: 'not-authorized' });
+				}
+				// The file origin is shared. Only the editor session receives a grant.
+				origin = FILE_SESSION_PREFIX + token;
+				if (!open && !isAuthorized(origin)) {
+					return reply(origin, 403, { error: 'not-authorized' });
+				}
 			}
 			try {
 				let result = await handler(data, origin);
@@ -198,42 +233,59 @@ async function ping(data, origin) {
 	return {
 		zotero: Zotero.version,
 		bridge: bridgeVersion,
-		authorized: getOrigins().includes(origin),
+		authorized: isAuthorized(origin),
 	};
 }
 
 async function authorize(data, origin) {
-	if (getOrigins().includes(origin)) return { authorized: true };
+	if (isAuthorized(origin)) return { authorized: true };
+	const localFile = isFileSession(origin);
+	const denialKey = localFile ? FILE_ORIGIN : origin;
 	// A page must not pester the user with questions: only one prompt at a time,
 	// and after a no there is silence until Zotero is restarted.
-	if (promptOpen || deniedOrigins.has(origin)) return { authorized: false, denied: deniedOrigins.has(origin) };
+	if (promptOpen || deniedOrigins.has(denialKey)) {
+		return { authorized: false, denied: deniedOrigins.has(denialKey) };
+	}
 	promptOpen = true;
 	try {
 		await new Promise(resolve => Zotero.getMainWindow().setTimeout(resolve, 50));
 		let ps = Services.prompt;
 		let win = Zotero.getMainWindow();
 		win.focus();
+		const message = localFile ? text(
+			'A local editor is requesting access to your Zotero library for this session. '
+				+ 'Allow this only if you just clicked “Connect” in Euro-Office Desktop.',
+			'Ein lokaler Editor möchte für diese Sitzung auf deine Zotero-Bibliothek zugreifen. '
+				+ 'Erlaube das nur, wenn du gerade in Euro-Office Desktop auf „Verbinden“ geklickt hast.'
+		) : origin + '\n\n' + text(
+			'wants to access your Zotero library to insert citations.\n\n'
+				+ 'Only allow this if you have just clicked “Connect” in Euro-Office yourself '
+				+ 'and this is the address of your Euro-Office server.',
+			'möchte auf deine Zotero-Bibliothek zugreifen, um Zitate einzufügen.\n\n'
+				+ 'Erlaube das nur, wenn du gerade selbst in Euro-Office auf „Verbinden“ geklickt hast '
+				+ 'und die Adresse die deines Euro-Office-Servers ist.'
+		);
 		let pressed = ps.confirmEx(
 			win,
 			text('Connect Euro-Office to Zotero?', 'Euro-Office mit Zotero verbinden?'),
-			origin + '\n\n' + text(
-				'wants to access your Zotero library to insert citations.\n\n'
-					+ 'Only allow this if you have just clicked “Connect” in Euro-Office yourself '
-					+ 'and this is the address of your Euro-Office server.',
-				'möchte auf deine Zotero-Bibliothek zugreifen, um Zitate einzufügen.\n\n'
-					+ 'Erlaube das nur, wenn du gerade selbst in Euro-Office auf „Verbinden“ geklickt hast '
-					+ 'und die Adresse die deines Euro-Office-Servers ist.'
-			),
+			message,
 			ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING
 				+ ps.BUTTON_POS_1 * ps.BUTTON_TITLE_IS_STRING
 				+ ps.BUTTON_POS_1_DEFAULT,
 			text('Allow', 'Erlauben'), text('Deny', 'Ablehnen'), null, null, {}
 		);
 		if (pressed === 0) {
-			allowOrigin(origin);
+			if (localFile) {
+				const now = Date.now();
+				for (const [session, expires] of fileSessions) {
+					if (expires <= now) fileSessions.delete(session);
+				}
+				fileSessions.set(origin, now + FILE_SESSION_IDLE_MS);
+			}
+			else allowOrigin(origin);
 			return { authorized: true };
 		}
-		deniedOrigins.add(origin);
+		deniedOrigins.add(denialKey);
 		return { authorized: false, denied: true };
 	}
 	finally {
@@ -272,6 +324,7 @@ async function exec(data, origin) {
 	if (!COMMANDS.includes(data.command)) throw new Error('Unknown command');
 	let client = Zotero.HTTPIntegrationClient;
 	transaction = String(data.transaction || '');
+	if (!client.inProgress) runningSession = origin;
 	return nextCommand(origin, (sendResponse) => {
 		new Zotero.Server.Endpoints['/connector/document/execCommand']()
 			.init({ command: data.command, docId: String(data.docId) }, sendResponse);
@@ -398,6 +451,7 @@ async function startup({ version }) {
 function shutdown() {
 	for (let path of registered) delete Zotero.Server.Endpoints[path];
 	registered = [];
+	fileSessions.clear();
 }
 
 function uninstall() {}

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0-dev
+## 1.2.0
 
 - Experimental: connection to the Zotero app in the Euro-Office desktop app, for documents stored on the computer (by @drcelsobat in #1)
 - Citations from LibreOffice and other word processors can be taken over with Zotero's "Switch to a Different Word Processor…" (suggested by @drcelsobat in #2)

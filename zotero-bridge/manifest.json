@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Euro-Office Bridge",
-  "version": "1.0.1.1",
+  "version": "1.1.0",
   "description": "Connects Zotero to the Zotero plugin in Euro-Office, just like the Word plugin.",
   "author": "berlinstold",
   "homepage_url": "https://github.com/berlinstold/euro-office-zotero-plugin",

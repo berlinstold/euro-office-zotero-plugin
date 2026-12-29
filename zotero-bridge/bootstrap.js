@@ -26,6 +26,7 @@ let registered = [];
 let promptOpen = false;
 const deniedOrigins = new Set();
 const fileSessions = new Map();
+let runningSession = '';
 
 function getOrigins() {
 	try {
@@ -51,7 +52,9 @@ function isAuthorized(origin) {
 	if (!isFileSession(origin)) return getOrigins().includes(origin);
 
 	const now = Date.now();
-	if (!(fileSessions.get(origin) > now)) {
+	// The citation window may stay open longer than a session lasts.
+	const running = origin === runningSession && Zotero.HTTPIntegrationClient.inProgress;
+	if (!running && !(fileSessions.get(origin) > now)) {
 		fileSessions.delete(origin);
 		return false;
 	}
@@ -321,6 +324,7 @@ async function exec(data, origin) {
 	if (!COMMANDS.includes(data.command)) throw new Error('Unknown command');
 	let client = Zotero.HTTPIntegrationClient;
 	transaction = String(data.transaction || '');
+	if (!client.inProgress) runningSession = origin;
 	return nextCommand(origin, (sendResponse) => {
 		new Zotero.Server.Endpoints['/connector/document/execCommand']()
 			.init({ command: data.command, docId: String(data.docId) }, sendResponse);

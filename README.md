@@ -16,7 +16,7 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 
 > This is a community project (not affiliated with Euro-Office or Zotero).
 
-> **Written with Claude:** [Claude](https://claude.ai) (Anthropic) (Opus 5.6) was used to write the code and installer. Plugin was tested on a real Euro-Office installation on Seafile 13. Nextcloud was not tested, but should work, too. Tested in Chrome & Safari. Firefox was not tested.
+> **Written with Claude:** [Claude](https://claude.ai) (Anthropic) (Opus 5.6) was used to write the code and installer. The plugin was tested on a real Euro-Office installation on Seafile 13. Nextcloud was not tested, but should work, too. Tested in Chrome & Safari. Firefox was not tested. The desktop editor was tested on MacOS and Linux.
 
 ## Compatibility
 

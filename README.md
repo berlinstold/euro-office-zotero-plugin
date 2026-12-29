@@ -8,7 +8,7 @@ This is an unofficial community-made Zotero plugin for the text editor of **Euro
 - **Proper bibliography:** one real paragraph per entry, so justified text and hanging indents work
 - **Citation list:** a side panel with all citations in reading order; click one to jump to it
 
-Made for the Euro-Office document-server. Compatibility with the Euro-Office Desktop Editor is planned for v.1.2.0.
+Made for the Euro-Office document-server. The [desktop app](#installation-in-the-desktop-app-experimental) is supported experimentally since v1.2.0.
 
 The official Zotero plugin can be found [here](https://github.com/Euro-Office/plugins/tree/main/sdkjs-plugins/content/zotero). It is taken from ONLYOFFICE and is missing most of the functionality listed above.
 
@@ -23,6 +23,7 @@ The official Zotero plugin can be found [here](https://github.com/Euro-Office/pl
 | Component | Version |
 |---|---|
 | Euro-Office | 9.3, tested as a Docker container on Unraid, embedded in Seafile 13 |
+| Euro-Office desktop app | Experimental, tested on macOS and Linux |
 | Zotero app | 9 or later (optional), Tested with v. 10 |
 | Browsers | Chromium-based browsers and Safari. Firefox should work but has not been tested. |
 
@@ -125,6 +126,27 @@ Euro-Office is working on a plugin manager that installs `.plugin` files directl
 
 ---
 
+## Installation in the desktop app (experimental)
+
+1. Close Euro-Office. Download `zotero.plugin` from the
+   [latest release](https://github.com/berlinstold/euro-office-zotero-plugin/releases/latest) and unpack it (it is a zip
+   file) into a folder named `{7E0B5B2C-61C4-4A52-9E1D-2C8F0D3A9B41}`, including the braces, here:
+
+   | System | Folder |
+   |---|---|
+   | macOS | `~/Library/Application Support/asc.euro-office.Euro-Office/data/sdkjs-plugins/` |
+   | Linux | `~/.local/share/euro-office/desktopeditors/sdkjs-plugins/` |
+   | Windows (not tested) | `%LOCALAPPDATA%\Euro-Office\DesktopEditors\data\sdkjs-plugins\` |
+
+2. Open a document and switch on **Zotero** once among the background plugins in the **Plugins** tab.
+3. Connect Zotero as described below. "Euro-Office Bridge" 1.1.0 or later is required. Zotero asks for permission again
+   every time the app is started.
+
+This works for documents stored on the computer. Documents opened from a server inside the desktop app cannot connect to
+the Zotero app yet.
+
+---
+
 ## Connecting Zotero
 
 Every user does this once per browser, under **Connection**.
@@ -138,7 +160,7 @@ Every user does this once per browser, under **Connection**.
 2. In Zotero, open **Tools → Plugins**, click the gear and choose **Install Plugin From File**.
 3. In Euro-Office, open **Zotero → Connection** and click **Connect**. Allow the question of the browser and then the one in Zotero.
 
-Under **Choose citations** you decide whether citations are picked in the Zotero window, as in Word, or in the browser.
+Under **Choose citations** you decide whether citations are picked in the Zotero window, as in Word, or in Euro-Office.
 
 **Why is an extension necessary?** Zotero does not accept requests from web pages. The "Euro-Office Bridge" only lets
 addresses through that you have explicitly allowed in Zotero. To revoke this, delete the value

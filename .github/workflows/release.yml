@@ -38,11 +38,6 @@ jobs:
           bash -n install.sh
           bash -n build.sh
           node tools/check-translations.mjs
-          BRIDGE="$(jq -r .version zotero-bridge/manifest.json)"
-          jq -e --arg v "$BRIDGE" '[.addons[].updates[].version] | index($v)' zotero-bridge/updates.json >/dev/null || {
-            echo "::error file=zotero-bridge/updates.json::Version $BRIDGE of the extension is missing"
-            exit 1
-          }
 
       - name: Determine version
         id: v
@@ -62,6 +57,15 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
             echo "New version: v$VERSION"
           fi
+
+      - name: Check the update entry of the Zotero extension
+        if: steps.v.outputs.release == 'true'
+        run: |
+          BRIDGE="$(jq -r .version zotero-bridge/manifest.json)"
+          jq -e --arg v "$BRIDGE" '[.addons[].updates[].version] | index($v)' zotero-bridge/updates.json >/dev/null || {
+            echo "::error file=zotero-bridge/updates.json::Version $BRIDGE of the extension is missing"
+            exit 1
+          }
 
       - name: Release notes from CHANGELOG.md
         if: steps.v.outputs.release == 'true'

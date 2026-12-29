@@ -2,6 +2,7 @@
 
 ## 1.2.0-dev
 
+- Experimental: connection to the Zotero app in the Euro-Office desktop app, for documents stored on the computer (by @drcelsobat in #1)
 - Citations from LibreOffice and other word processors can be taken over with Zotero's "Switch to a Different Word Processor…" (suggested by @drcelsobat in #2)
 - Warning when a document is opened whose LibreOffice citations Euro-Office has turned into plain text
 - Warning before citing in ODT files, because Euro-Office saves citations there as plain text

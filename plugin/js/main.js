@@ -273,7 +273,18 @@
 		return null;
 	}
 
+	/** Euro-Office turns the fields into plain text when it saves an OpenDocument file. */
+	let odtAccepted = false;
+	async function confirmFormat() {
+		const title = (plugin.info && plugin.info.documentTitle) || '';
+		if (odtAccepted || !/\.(odt|ott|fodt)$/i.test(title)) return true;
+		const text = T('Euro-Office cannot store Zotero citations in ODT files. When the document is saved, citations and the bibliography become plain text and lose their link to Zotero.') + '\n\n' + T('To keep them editable, cancel and save the document as DOCX first.');
+		odtAccepted = await ask(text, [[T('Cancel'), 0], [T('Continue anyway'), 1]]) === 1;
+		return odtAccepted;
+	}
+
 	async function execute(name) {
+		if ((name === 'cite' || name === 'bibliography') && !(await confirmFormat())) return;
 		const way = await route();
 		if (!way) return;
 		await editor.settled();

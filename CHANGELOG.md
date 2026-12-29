@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-dev
+
+- Warning before citing in ODT files, because Euro-Office saves citations there as plain text
+- "Connection" window: "in Euro-Office" instead of "in the browser"
+
 ## 1.1.0
 
 - Citation list: edit citations and the bibliography directly from the list

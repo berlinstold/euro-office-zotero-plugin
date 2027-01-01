@@ -229,12 +229,25 @@
 		}
 
 		/** Never overwrite selected text, insert after it instead. */
-		collapse() {
-			return this.run(function () {
+		async collapse() {
+			const text = await this.endnoteText();
+			return this.run(function (text) {
 				var doc = Api.GetDocument();
 				var range = doc.GetRangeBySelect();
-				if (range && range.GetText()) doc.MoveCursorRight(1);
+				if (text === null ? range && range.GetText() : text) doc.MoveCursorRight(1);
+			}, text, false);
+		}
+
+		/**
+		 * The selected text in an endnote, otherwise null. In endnotes, Euro-Office
+		 * looks for the text of a range in the footnotes, so GetText() fails there.
+		 */
+		async endnoteText() {
+			const endnote = await this.run(function () {
+				var note = Api.GetDocument().GetCurrentFootEndnote();
+				return !!note && note.IsEndnote();
 			}, null, false);
+			return endnote ? await this.method('GetSelectedText') || '' : null;
 		}
 
 		/**
@@ -312,7 +325,17 @@
 
 		async format(id, runs) {
 			if (!(await this.select(id))) return;
-			await this.run(function (runs) {
+			const endnote = await this.endnoteText() !== null;
+			// Removing the old format changes the positions, so it comes first.
+			if (endnote) await this.applyFormat(runs, 'clear');
+			await this.applyFormat(runs, endnote ? await this.textPosition(id, runs) : null);
+		}
+
+		/** @param {number|string|null} start position of the text, null to look for it, 'clear' to only remove the format */
+		applyFormat(runs, start) {
+			return this.run(function (scope) {
+				var runs = scope.runs;
+				var start = scope.start;
 				var range = Api.GetDocument().GetRangeBySelect();
 				if (!range) return false;
 				function set(target, marks, value) {
@@ -325,15 +348,15 @@
 						if (mark === 'sub') target.SetVertAlign(value && 'subscript');
 					});
 				}
-				set(range, ['i', 'b', 'u', 'sc', 'sup'], null);
-				if (!runs.some(function (run) { return run.marks.length; })) return true;
+				if (start === null || start === 'clear') set(range, ['i', 'b', 'u', 'sc', 'sup'], null);
+				if (start === 'clear' || !runs.some(function (run) { return run.marks.length; })) return true;
 				// Positions include the hidden field code; the visible text is at the
 				// end and is searched for from there.
 				var text = runs.map(function (run) { return run.text; }).join('');
 				var size = Array.from(text).length;
 				var end = range.GetEndPos() - range.GetStartPos();
-				var base = -1;
-				for (var pos = end - size; pos >= 0 && pos > end - size - 40; pos--) {
+				var base = start === null ? -1 : start;
+				for (var pos = end - size; start === null && pos >= 0 && pos > end - size - 40; pos--) {
 					var probe = range.GetRange(pos, pos + size);
 					if (probe && probe.GetText() === text) { base = pos; break; }
 				}
@@ -347,7 +370,28 @@
 					base += length;
 				});
 				return true;
-			}, runs);
+			}, { runs: runs, start: start });
+		}
+
+		/** Where the visible text starts in a field of an endnote, or -1. Selects the field again. */
+		async textPosition(id, runs) {
+			const text = runs.map(function (run) { return run.text; }).join('');
+			const size = Array.from(text).length;
+			let position = -1;
+			for (let back = size; back < size + 40 && runs.some(function (run) { return run.marks.length; }); back++) {
+				const start = await this.run(function (scope) {
+					var range = Api.GetDocument().GetRangeBySelect();
+					var start = range ? range.GetEndPos() - range.GetStartPos() - scope.back : -1;
+					var probe = start < 0 ? null : range.GetRange(start, start + scope.size);
+					if (probe) probe.Select();
+					return probe ? start : -1;
+				}, { back: back, size: size }, false);
+				if (start < 0) break;
+				const found = await this.method('GetSelectedText') === text;
+				await this.select(id);
+				if (found) { position = start; break; }
+			}
+			return position;
 		}
 
 		async remove(id) {
@@ -467,15 +511,33 @@
 
 		/* ---------- Footnotes and endnotes ---------- */
 
-		notes() {
-			return this.run(function () {
+		/**
+		 * All notes in the order of the text. Euro-Office lists them in the order
+		 * in which they were created (#13), so they are sorted by the position of
+		 * their reference. That moves the selection.
+		 */
+		async notes() {
+			const list = (sort) => this.run(function (sort) {
 				var doc = Api.GetDocument();
 				function id(paragraph) { return paragraph.GetInternalId(); }
-				return {
-					foot: doc.GetFootnotesFirstParagraphs().map(id),
-					end: doc.GetEndNotesFirstParagraphs().map(id),
-				};
-			}, null, false);
+				function position(paragraph) {
+					paragraph.Select();
+					var note = doc.GetCurrentFootEndnote();
+					var range = note && note.SelectNoteReference() && doc.GetRangeBySelect();
+					return range ? range.GetStartPos() : Infinity;
+				}
+				function ids(paragraphs) {
+					if (!sort || paragraphs.length < 2) return paragraphs.map(id);
+					return paragraphs.map(function (paragraph) { return { id: id(paragraph), at: position(paragraph) }; })
+						.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; })
+						.map(function (note) { return note.id; });
+				}
+				return { foot: ids(doc.GetFootnotesFirstParagraphs()), end: ids(doc.GetEndNotesFirstParagraphs()) };
+			}, sort, false);
+			const notes = await list(false);
+			if (!notes || (notes.foot.length < 2 && notes.end.length < 2)) return notes;
+			await this.saveCursor();
+			return list(true);
 		}
 
 		currentNote() {
@@ -509,7 +571,8 @@
 		/** Does the note contain anything besides the citation? The field must be selected. */
 		async aloneInNote(id) {
 			await this.method('SelectAddinField', [id]);
-			return this.run(function () {
+			const selected = await this.endnoteText();
+			return this.run(function (selected) {
 				var doc = Api.GetDocument();
 				var note = doc.GetCurrentFootEndnote();
 				var range = doc.GetRangeBySelect();
@@ -517,8 +580,8 @@
 				var text = '';
 				for (var i = 0; i < note.GetElementsCount(); i++) text += note.GetElement(i).GetText();
 				function squeeze(value) { return value.replace(/\s+/g, ''); }
-				return squeeze(text) === squeeze(range.GetText());
-			}, null, false);
+				return squeeze(text) === squeeze(selected === null ? range.GetText() : selected);
+			}, selected, false);
 		}
 
 		/** Selects the note reference in the text and optionally deletes it with its note. */

@@ -361,13 +361,14 @@
 					if (probe && probe.GetText() === text) { base = pos; break; }
 				}
 				if (base < 0) return false;
-				runs.forEach(function (run) {
-					var length = Array.from(run.text).length;
-					if (run.marks.length) {
-						var part = range.GetRange(base, base + length);
-						if (part) set(part, run.marks, true);
-					}
-					base += length;
+				// From back to front: each format splits the text, which moves all positions after it (#19).
+				var position = base + size;
+				runs.slice().reverse().forEach(function (run) {
+					var stop = position;
+					position -= Array.from(run.text).length;
+					if (!run.marks.length) return;
+					var part = range.GetRange(position, stop);
+					if (part) set(part, run.marks, true);
 				});
 				return true;
 			}, { runs: runs, start: start });

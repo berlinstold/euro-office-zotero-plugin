@@ -1,4 +1,4 @@
-# Builds a test version as soon as a tag with a suffix is pushed, e.g. "v1.2.2-dev".
+# Builds a test version as soon as a tag with a suffix is created, e.g. "v1.2.2-dev".
 #
 # The result is a pre-release: it can be downloaded, but "releases/latest" and the
 # updates of the Zotero extension keep pointing to the last real release.
@@ -40,16 +40,15 @@ jobs:
       - name: Build
         run: ./build.sh
 
+      # A tag created on the "Releases" page already has its release; it only gets the files.
       - name: Create pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            dist/euro-office-zotero-plugin.zip \
-            dist/zotero.plugin \
-            dist/zotero-bridge.xpi \
-            --verify-tag \
-            --title "$GITHUB_REF_NAME" \
-            --notes "Test version, not a final release." \
-            --prerelease \
-            --latest=false
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+              --notes "Test version, not a final release." --prerelease --latest=false
+          fi
+          gh release edit "$GITHUB_REF_NAME" --prerelease --latest=false
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            dist/euro-office-zotero-plugin.zip dist/zotero.plugin dist/zotero-bridge.xpi

@@ -2,7 +2,7 @@
 	"name": "Zotero",
 	"nameLocale": { "de": "Zotero" },
 	"guid": "asc.{7E0B5B2C-61C4-4A52-9E1D-2C8F0D3A9B41}",
-	"version": "1.2.1-dev",
+	"version": "1.2.1",
 	"minVersion": "9.3.0",
 	"variations": [
 		{

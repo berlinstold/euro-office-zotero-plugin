@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed: wrong "Ibid.", short and full citations after inserting a footnote or endnote between existing ones (reported by @bs443 in #13)
+- Fixed: missing italics and error messages for citations in endnotes
+- Fixed: drop-down lists did not open on click in the desktop app on Linux (reported by @bs443 in #14)
+
 ## 1.2.0
 
 - Experimental: connection to the Zotero app in the Euro-Office desktop app, for documents stored on the computer (by @drcelsobat in #1)

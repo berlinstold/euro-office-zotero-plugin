@@ -467,15 +467,33 @@
 
 		/* ---------- Footnotes and endnotes ---------- */
 
-		notes() {
-			return this.run(function () {
+		/**
+		 * All notes in the order of the text. Euro-Office lists them in the order
+		 * in which they were created (#13), so they are sorted by the position of
+		 * their reference. That moves the selection.
+		 */
+		async notes() {
+			const list = (sort) => this.run(function (sort) {
 				var doc = Api.GetDocument();
 				function id(paragraph) { return paragraph.GetInternalId(); }
-				return {
-					foot: doc.GetFootnotesFirstParagraphs().map(id),
-					end: doc.GetEndNotesFirstParagraphs().map(id),
-				};
-			}, null, false);
+				function position(paragraph) {
+					paragraph.Select();
+					var note = doc.GetCurrentFootEndnote();
+					var range = note && note.SelectNoteReference() && doc.GetRangeBySelect();
+					return range ? range.GetStartPos() : Infinity;
+				}
+				function ids(paragraphs) {
+					if (!sort || paragraphs.length < 2) return paragraphs.map(id);
+					return paragraphs.map(function (paragraph) { return { id: id(paragraph), at: position(paragraph) }; })
+						.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; })
+						.map(function (note) { return note.id; });
+				}
+				return { foot: ids(doc.GetFootnotesFirstParagraphs()), end: ids(doc.GetEndNotesFirstParagraphs()) };
+			}, sort, false);
+			const notes = await list(false);
+			if (!notes || (notes.foot.length < 2 && notes.end.length < 2)) return notes;
+			await this.saveCursor();
+			return list(true);
 		}
 
 		currentNote() {

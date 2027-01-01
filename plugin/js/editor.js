@@ -233,7 +233,10 @@
 			return this.run(function () {
 				var doc = Api.GetDocument();
 				var range = doc.GetRangeBySelect();
-				if (range && range.GetText()) doc.MoveCursorRight(1);
+				var note = doc.GetCurrentFootEndnote();
+				// Reading a range fails in endnotes, see format().
+				var text = note && note.IsEndnote() ? Api.pluginMethod_GetSelectedText() : range && range.GetText();
+				if (text) doc.MoveCursorRight(1);
 			}, null, false);
 		}
 
@@ -313,8 +316,18 @@
 		async format(id, runs) {
 			if (!(await this.select(id))) return;
 			await this.run(function (runs) {
-				var range = Api.GetDocument().GetRangeBySelect();
+				var doc = Api.GetDocument();
+				var range = doc.GetRangeBySelect();
 				if (!range) return false;
+				var note = doc.GetCurrentFootEndnote();
+				var endnote = !!note && note.IsEndnote();
+				// In endnotes, Euro-Office looks for the text of a range in the footnotes
+				// and fails. The text of the selection is correct.
+				function read(target) {
+					if (!endnote) return target.GetText();
+					target.Select();
+					return Api.pluginMethod_GetSelectedText();
+				}
 				function set(target, marks, value) {
 					marks.forEach(function (mark) {
 						if (mark === 'i') target.SetItalic(value);
@@ -335,7 +348,7 @@
 				var base = -1;
 				for (var pos = end - size; pos >= 0 && pos > end - size - 40; pos--) {
 					var probe = range.GetRange(pos, pos + size);
-					if (probe && probe.GetText() === text) { base = pos; break; }
+					if (probe && read(probe) === text) { base = pos; break; }
 				}
 				if (base < 0) return false;
 				runs.forEach(function (run) {
@@ -535,7 +548,8 @@
 				var text = '';
 				for (var i = 0; i < note.GetElementsCount(); i++) text += note.GetElement(i).GetText();
 				function squeeze(value) { return value.replace(/\s+/g, ''); }
-				return squeeze(text) === squeeze(range.GetText());
+				// Reading a range fails in endnotes, see format().
+				return squeeze(text) === squeeze(note.IsEndnote() ? Api.pluginMethod_GetSelectedText() : range.GetText());
 			}, null, false);
 		}
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- Fixed: shifted italics in citations with several sources (reported by @bs443 in #19)
+- Fixed: German terms such as "Bd." or "übers. von" in citations when neither the document nor the style sets a language
+
 ## 1.2.1
 
 - Fixed: wrong "Ibid.", short and full citations after inserting a footnote or endnote between existing ones (reported by @bs443 in #13)

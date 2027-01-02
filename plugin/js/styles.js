@@ -74,7 +74,8 @@
 
 	/** Creates the formatter for a style. items: id → CSL data. */
 	async function engine(style, locale, items) {
-		const lang = locale || style.locale || 'de-DE';
+		// Like Zotero: without a language in the document or style, the language of the interface counts.
+		const lang = locale || style.locale || I18n.editor || 'en-US';
 		await Promise.all(['en-US', lang].map(loadLocale));
 		return new CSL.Engine({
 			retrieveLocale: function (name) { return locales[name] || (name === lang ? locales['en-US'] : false); },
